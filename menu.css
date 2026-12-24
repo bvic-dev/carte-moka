@@ -1,0 +1,15 @@
+/* Barre de menu, commune à toutes les pages (menu.js). */
+#menu{position:sticky;top:0;z-index:4;background:var(--mer);padding:12px 16px 0}
+#menu ul{list-style:none;margin:0 auto;padding:6px;max-width:1288px;display:flex;gap:4px;background:var(--papier);border-radius:12px;box-shadow:0 0 0 4px #ffffff24}
+#menu a{display:flex;align-items:center;gap:9px;padding:8px 14px;border-radius:8px;color:var(--encre);font-weight:600;text-decoration:none}
+#menu a:hover{background:#dfeaec}
+#menu a[aria-current]{background:var(--encre);color:#fff}
+#menu .halo{stroke-width:0;fill:none}
+#menu [aria-current] .halo{fill:#fff;stroke-width:4}
+#menu svg{width:22px;height:22px;flex:none;overflow:visible;display:block}
+@media(max-width:700px){
+ #menu{position:fixed;top:auto;bottom:0;left:0;right:0;padding:0;background:var(--papier);border-top:2px solid var(--encre);padding-bottom:env(safe-area-inset-bottom)}
+ #menu ul{padding:5px 4px;gap:0;border-radius:0;box-shadow:none}
+ #menu li{flex:1 1 0;min-width:0}
+ #menu a{flex-direction:column;gap:3px;padding:6px 0;font-size:11px}
+}

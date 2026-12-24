@@ -1,0 +1,53 @@
+/* Builds */
+#u-outils{margin-top:12px}
+#u-types{flex-wrap:wrap}
+.u-reglages{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin-bottom:14px}
+.u-reglages label{display:grid;gap:3px;font-size:13px;color:var(--doux)}
+.u-reglages input,.u-reglages select{padding:8px 10px;border:1.5px solid var(--bord);border-radius:6px;background:#fff;color:var(--encre);font-size:15px}
+.u-reglages input[type=number]{width:84px}
+.u-depart{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end;border:1px solid var(--trait);border-radius:10px;padding:10px 14px 12px;margin:0 0 16px}
+.u-depart legend{font-weight:700;padding:0 6px}
+.u-depart label{display:grid;gap:3px;font-size:13px;color:var(--doux)}
+.u-depart input{width:82px;padding:7px 9px;border:1.5px solid var(--bord);border-radius:6px;background:#fff;font-size:15px;color:var(--encre)}
+.u-depart .note{flex-basis:100%}
+.u-depart .trop{color:var(--alerte);font-weight:600}
+#u-builds button[aria-pressed]{border-color:transparent;border-radius:17px;background:var(--carte)}
+#u-builds button[aria-pressed=true]{background:var(--encre);color:#fff}
+#u-partage{background:#e6eff1;border-radius:10px;padding:12px 14px;margin:0 0 16px}
+#u-partage label{font-weight:700}
+#u-partage .note{margin:2px 0 8px}
+#u-partage textarea{display:block;width:100%;box-sizing:border-box;padding:9px 10px;border:1.5px solid var(--bord);border-radius:6px;background:#fff;color:var(--encre);font:14px/1.45 ui-monospace,Menlo,monospace;resize:vertical;overflow-wrap:anywhere}
+#u-partage .u-boutons{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#u-partage .u-boutons button{background:#fff}
+.u-grille{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+.u-places{list-style:none;margin:8px 0 16px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.u-places li{display:grid;grid-template-columns:38px 1fr auto;gap:0 10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--carte);min-height:58px}
+.u-places li.libre-p{background:none;border:2px dashed var(--bord);padding:6px 8px}
+.u-places img,.u-places .sans{width:38px;height:38px;object-fit:contain}
+.u-places .sans{display:grid;place-items:center;border-radius:8px;background:#d3e0e3;font-weight:700}
+.u-places strong{display:block;line-height:1.2;font-size:15px}
+.u-places small{display:block;font-size:13px;color:var(--doux);line-height:1.3}
+.u-places small.non{color:var(--alerte);font-weight:600}
+.u-places button{padding:4px 9px}
+.u-places .choisir{min-height:0;border:0;grid-column:1/-1;text-align:left;background:none;font-weight:600;padding:6px 4px;width:100%}
+.u-places .choisir:hover{background:#dfeaec}
+.u-runes select{width:100%}
+.u-defile{position:relative;overflow-x:auto;margin:0 -4px;padding:0 4px}
+#u-table{min-width:900px}
+#u-table td,#u-table th{padding:7px 6px}
+#u-table thead button{min-height:0;border:0;background:none;padding:4px 2px;font-size:13px;white-space:nowrap}
+#u-table thead button:hover{background:#dfeaec}
+#u-table .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#u-table td.n:empty::before{content:"·";color:#9db1b7}
+#u-table .tri{background:#e6eff1}
+#u-table .objet{display:flex;align-items:center;gap:9px;font-weight:600;min-width:200px}
+#u-table .objet img,#u-table .objet .sans{width:30px;height:30px;object-fit:contain;flex:none}
+#u-table .objet .sans{display:grid;place-items:center;border-radius:6px;background:#d3e0e3}
+#u-table tr.pris{background:var(--carte)}
+#u-table tr.trop :is(td,th){color:var(--doux);font-weight:400}
+.u-etat{font-size:13px;white-space:nowrap;color:var(--doux)}
+.u-etat.oui{color:var(--reussi);font-weight:700}
+@media(max-width:1000px){.u-grille{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){#u-atelier .o-stats :is(td,th){padding:6px 3px}#u-atelier .o-stats .pas button{min-width:30px;padding:0 4px}#u-atelier .o-stats :is(td,th):nth-child(5){display:none}.u-places{grid-template-columns:1fr}}
+
+@media(max-width:1000px){#u-table :is(td,th):last-child{position:sticky;right:0;background:var(--papier)}#u-table tr.pris td:last-child{background:var(--carte)}}

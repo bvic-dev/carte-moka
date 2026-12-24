@@ -1,0 +1,18 @@
+/* Accueil : la piste des retours, puis ce qu'il y a à faire */
+.sans-puce{list-style:none;margin:0;padding:0}
+.retours{position:relative;height:134px;margin-bottom:18px}
+.chemin{position:absolute;left:0;right:0;top:43px;height:58px;border:2px solid var(--encre);border-radius:29px;background:#bfd58a;overflow:hidden}
+.chemin i{position:absolute;top:0;bottom:0}
+.chemin::after{content:"";position:absolute;left:82px;right:26px;top:50%;border-top:3px dashed #14303a88}
+.camp{position:absolute;left:12px;top:57px;padding:4px 13px;border-radius:15px;background:var(--encre);color:#fff;font-weight:700;font-size:14px}
+.retours ul{list-style:none;margin:0;padding:0}
+.retours li{position:absolute;top:0;transform:translateX(-50%);display:grid;justify-items:center;color:#fff;font-size:14px;line-height:1.25;white-space:nowrap}
+.retours li .nom{color:#fff;font-size:15px}
+.retours li .med{width:54px;height:54px;margin:9px 0 11px;box-shadow:inset 0 0 0 2px #fff,0 0 0 3px #fff}
+.retours .res{color:#d5e4e8;font-size:13px;max-width:118px;overflow:hidden;text-overflow:ellipsis}
+.rond{display:grid;place-items:center;flex:none;width:44px;height:44px}
+.rond .sym{width:32px;height:32px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px 46px;margin-top:30px}
+.duo .message{padding:12px 0;font-size:15px}
+@media(max-width:900px){.duo{grid-template-columns:1fr;gap:28px}}
+@media(max-width:700px){.retours{height:auto}.chemin,.camp{display:none}.retours ul{display:grid;gap:2px;background:#ffffff14;border-radius:12px;padding:6px 14px}.retours li{position:static;transform:none;grid-template-columns:44px 1fr auto;justify-items:start;gap:0 12px;align-items:center;padding:7px 0}.retours li .med{grid-row:1/3;grid-column:1;width:42px;height:42px;margin:0}.retours li .nom{grid-column:2;grid-row:1}.retours li .res{grid-column:2;grid-row:2}.retours li .num{grid-column:3;grid-row:1/3;font-weight:700;font-size:16px}}

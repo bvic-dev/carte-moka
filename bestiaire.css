@@ -1,0 +1,23 @@
+/* Bestiaire */
+#b-liste{list-style:none;margin:0;padding:0}
+.monstre{display:grid;grid-template-columns:76px minmax(190px,1fr) minmax(320px,2.4fr);gap:6px 18px;padding:16px 0;border-top:1px solid var(--trait);align-items:start}
+.monstre:first-child{border:0}
+.trogne{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;border:2px solid var(--encre);box-shadow:inset 0 0 0 2px #fff;background:var(--c,#d9cdb8);overflow:hidden;font-weight:700;font-size:21px}
+.trogne img{width:62px;height:62px;object-fit:contain;display:block}
+.monstre h2{font-size:17px}
+.monstre .infos p{font-size:14px;color:var(--doux);margin-top:2px}
+.monstre .infos a{color:inherit;font-weight:600;text-underline-offset:2px}
+.compte{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;font-weight:600}
+.compte .barre{flex:1;max-width:120px;margin:0}
+.complet .compte{color:var(--reussi)}
+.butin{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.butin li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--carte);min-width:0}
+.butin li.trouve-q{background:#fff;box-shadow:inset 0 0 0 2px var(--encre)}
+.butin li.cache{background:none;border:2px dashed var(--bord);color:var(--doux);align-items:center;font-size:14px}
+.butin img,.butin .sans{width:34px;height:34px;flex:none;object-fit:contain}
+.butin .sans{display:grid;place-items:center;border-radius:8px;background:#d3e0e3;font-weight:700}
+.butin strong{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.butin small{display:block;font-size:13px;color:var(--doux);line-height:1.35}
+.butin small b{color:var(--encre)}
+@media(max-width:900px){.monstre{grid-template-columns:60px 1fr}.trogne{width:60px;height:60px}.trogne img{width:48px;height:48px}.butin{grid-column:1/-1}}
+@media(max-width:480px){.butin{grid-template-columns:1fr}}

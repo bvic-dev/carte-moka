@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Métiers, Carte Moka</title>
+<meta name="description" content="Ce que font tes Mokas dans Moka Online, leurs métiers et leurs stats. Site de fan non officiel.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="equipe.css?v=b0e3a2de">
+<link rel="stylesheet" href="menu.css?v=f25c2b10">
+<link rel="stylesheet" href="socle.css?v=c660d40d">
+<link rel="stylesheet" href="accueil.css?v=35b762cc">
+<link rel="stylesheet" href="bestiaire.css?v=7de401f5">
+<link rel="stylesheet" href="ateliers.css?v=48c5c8cc">
+<link rel="stylesheet" href="opti.css?v=b33526ee">
+<link rel="stylesheet" href="builds.css?v=638a0f35">
+<link rel="stylesheet" href="inventaire.css?v=c2798924">
+<link rel="stylesheet" href="quetes.css?v=dbc94adf">
+</head>
+<body>
+<nav id="menu" aria-label="Menu du site"></nav>
+<main class="page">
+  <nav id="sousmenu" class="segments" aria-label="Dans cette partie" hidden></nav>
+  <div id="lecture"><span class="num" id="age"></span><button type="button" id="actualiser">Actualiser</button></div>
+  <div id="alerte" role="status" hidden><strong></strong><span></span></div>
+
+  <div id="v-accueil" hidden>
+    <div class="titre-page"><h1 id="t-accueil" tabindex="-1">Accueil</h1><div class="age"><span id="ac-age" class="num"></span><button type="button" class="btn clair" id="ac-actualiser">Actualiser</button></div></div>
+    <div id="ac-piste"></div>
+    <div class="feuille" id="ac-corps"><p class="message">Chargement…</p></div>
+  </div>
+
+  <div id="v-metiers" hidden>
+    <div class="titre-page">
+      <div><h1 id="t-qui" tabindex="-1">En cours</h1><p id="resume"></p></div>
+      <div class="age"><span class="num age-equipe"></span><button type="button" class="btn clair relire-equipe">Actualiser</button></div>
+    </div>
+    <section class="panneau" aria-label="Activités" data-vue="metiers">
+      <div class="barre-outils"><div class="choix" role="group" aria-label="Trier par"><span>Trier par</span>
+        <button type="button" data-ordre="dispo" aria-pressed="true">Prochain disponible</button>
+        <button type="button" data-ordre="nom" aria-pressed="false">Nom</button></div></div>
+      <ul id="lignes"></ul>
+      <p class="note">Un symbole = une unité. En couleur : faite. En blanc : à faire.</p>
+    </section>
+    <section class="panneau" aria-label="Prérequis" data-vue="gisements" hidden>
+      <div class="u-defile"><table id="prerequis" aria-label="Ce que demande chaque gisement"></table></div>
+      <p class="legende">L’endurance est estimée : elle vient surtout de la Vitalité, puis des deux défenses. L’équipement ne compte pas.</p>
+    </section>
+    <section class="panneau" aria-labelledby="t-postes" data-vue="base" hidden>
+      <div class="tete"><div><h2 id="t-postes">Postes de la base</h2><p class="sous" id="postes-resume"></p></div></div>
+      <div id="postes"></div>
+    </section>
+    <section class="panneau" aria-labelledby="t-niveaux" data-vue="base" hidden>
+      <div class="tete"><div><h2 id="t-niveaux">Niveaux de métier</h2><p class="sous" id="niveaux-vide" hidden>Pas encore lus dans le jeu.</p></div></div>
+      <table id="niveaux" role="table" aria-labelledby="t-niveaux"></table>
+      <p class="legende" id="leg-niveaux"></p>
+    </section>
+  </div>
+
+  <div id="v-mokas" hidden>
+    <div class="titre-page">
+      <div><h1 id="t-mokas" tabindex="-1">Équipe</h1><p>Clique sur un Moka pour voir sa fiche.</p></div>
+      <div class="age"><span class="num age-equipe"></span><button type="button" class="btn clair relire-equipe">Actualiser</button></div>
+    </div>
+    <section class="panneau" aria-label="Classement">
+      <div class="barre-outils"><div class="choix"><label for="tri">Trier par</label><select id="tri"></select><button type="button" id="sens"></button></div></div>
+      <div id="apoints"></div>
+      <div id="liste-mokas"></div>
+      <p class="legende">En gras : la stat la plus haute de chaque Moka. Rôle calculé avec la formule du jeu, sans équipement. À 100 de faim, un Moka est bloqué.</p>
+    </section>
+  </div>
+
+  <div id="v-bestiaire" hidden>
+    <div class="titre-page">
+      <div><h1 id="t-bestiaire" tabindex="-1">Bestiaire</h1><p id="b-resume"></p></div>
+      <div class="age"><span id="b-age" class="num"></span><button type="button" class="btn clair" id="b-actualiser">Actualiser</button></div>
+    </div>
+    <section class="panneau" aria-label="Bestiaire">
+      <div id="b-outils" class="barre-outils">
+        <div class="choix" role="group" aria-label="Montrer"><button type="button" data-b-filtre="tous" aria-pressed="true">Tous</button><button type="button" data-b-filtre="reste" aria-pressed="false">À compléter</button><button type="button" data-b-filtre="complets" aria-pressed="false">Complets</button></div>
+        <input class="champ" id="b-q" type="search" placeholder="Mouton, laine, forêt" aria-label="Chercher un monstre, un objet ou un biome" autocomplete="off">
+        <div class="choix"><label for="b-tri">Trier par</label><select id="b-tri"><option value="rang">Page du livre</option><option value="reste">Le moins complet</option><option value="nom">Nom</option><option value="victoires">Le plus éliminé</option></select></div>
+      </div>
+      <ul id="b-liste"></ul>
+      <p class="note" id="b-note">Le jeu ne donne pas les chances d’obtenir un objet. Les cases en pointillés sont des objets que tu n’as pas encore trouvés.</p>
+    </section>
+  </div>
+
+  <div id="v-ateliers" hidden>
+    <div class="titre-page">
+      <div><h1 id="t-ateliers" tabindex="-1">Recettes</h1><p id="a-resume"></p></div>
+      <div class="age"><span id="a-age" class="num"></span><button type="button" class="btn clair" id="a-actualiser">Actualiser</button></div>
+    </div>
+    <section class="panneau" aria-label="Fabriquer">
+      <div id="a-outils" class="barre-outils">
+        <div class="choix" role="group" aria-label="Type d’objet" id="a-genres"></div>
+        <input class="champ" id="a-q" type="search" placeholder="Bottes, laine, Force" aria-label="Chercher un objet, un ingrédient ou une stat" autocomplete="off">
+        <label class="case-a"><input type="checkbox" id="a-faisable">Fabricables maintenant</label>
+        <label class="case-a" id="a-inconnus-choix" hidden><input type="checkbox" id="a-inconnus" checked>Avec les recettes à apprendre</label>
+      </div>
+      <ul id="a-liste"></ul>
+      <p class="note" id="a-note" hidden>Recette à apprendre : ingrédients inconnus. Tu l’apprends en ayant possédé un exemplaire de chacun. Chaque quantité suppose que tout ton sac sert à cette recette.</p>
+    </section>
+  </div>
+
+  <div id="v-opti" hidden>
+    <div class="titre-page">
+      <div><h1 id="t-opti" tabindex="-1">Conseils</h1><p id="o-resume"></p></div>
+      <div class="age"><span id="o-age" class="num"></span><button type="button" class="btn clair" id="o-actualiser">Actualiser</button></div>
+    </div>
+    <section class="panneau" aria-label="Choisir un Moka">
+      <div id="o-mokas" role="group" aria-label="Choisir un Moka"></div>
+    </section>
+    <div id="o-fiche"></div>
+  </div>
+
+  <div id="v-builds" hidden>
+    <div class="titre-page"><div><h1 id="t-builds" tabindex="-1">Builds</h1><p id="u-resume"></p></div></div>
+    <section class="panneau" aria-label="Simulateur">
+      <div class="barre-outils" id="u-builds" role="group" aria-label="Mes builds"></div>
+      <div id="u-partage" hidden></div>
+      <div id="u-atelier"></div>
+    </section>
+    <section class="panneau" aria-labelledby="t-table">
+      <h2 id="t-table" tabindex="-1">Choisir un objet</h2>
+      <div id="u-outils" class="barre-outils">
+        <div class="choix" role="group" aria-label="Quels objets"><button type="button" data-u-quoi="tous">Tout le jeu</button><button type="button" data-u-quoi="sac">Mes objets</button></div>
+        <div class="choix" role="group" aria-label="Type d’objet" id="u-types"></div>
+        <input class="champ" id="u-q" type="search" placeholder="Nom de l’objet" aria-label="Chercher un objet" autocomplete="off">
+        <label class="case-a"><input type="checkbox" id="u-niveau">À son niveau</label>
+      </div>
+      <div class="u-defile"><table id="u-table" aria-labelledby="t-table"></table></div>
+      <p class="note" id="u-note"></p>
+    </section>
+  </div>
+
+  <div id="v-inventaire" hidden>
+    <div class="titre-page">
+      <div><h1 id="t-inventaire" tabindex="-1">Sac</h1><p id="i-resume"></p></div>
+      <div class="age"><span id="i-age" class="num"></span><button type="button" class="btn clair" id="i-actualiser">Actualiser</button></div>
+    </div>
+    <div id="i-avec">
+      <div class="feuille">
+        <div class="barre-outils">
+          <div class="filtres" role="group" aria-label="Type d’objet" id="i-genres"></div>
+          <input id="i-q" class="champ" type="search" placeholder="Nom ou stat" aria-label="Chercher un objet" autocomplete="off">
+        </div>
+        <ul id="i-avance" aria-label="Objets déjà eus"></ul>
+        <div id="i-corps"></div>
+        <p class="note" id="i-note"></p>
+      </div>
+      <dialog id="i-volet" aria-label="Détail de l’objet"></dialog>
+    </div>
+  </div>
+
+  <div id="v-quetes" hidden>
+    <div class="titre-page">
+      <div><h1 id="t-quetes" tabindex="-1">Quêtes</h1><p id="q-resume"></p></div>
+      <div class="age"><span id="q-age" class="num"></span><button type="button" class="btn clair" id="q-actualiser">Actualiser</button></div>
+    </div>
+    <div id="q-avance" class="barre" aria-hidden="true" hidden><i></i></div>
+    <div id="q-corps"></div>
+  </div>
+
+</main>
+<dialog id="detail" aria-labelledby="d-nom"></dialog>
+<div id="annonce" role="status"></div>
+<p class="pied"><a href="installer.html">Installer l’extension</a></p>
+<footer id="mention">Site de fan non officiel. Moka Online appartient à ses créateurs.</footer>
+
+<script src="data/carte.js?v=b1655062"></script>
+<script src="data/noms.js?v=dab535ca"></script>
+<script src="data/prerequis.js?v=1de0494d"></script>
+<script src="prerequis-calcul.js?v=b7c9b5d1"></script>
+<script src="data/catalogue.js?v=20b5cffc"></script>
+<script src="data/quetes.js?v=e0bd9896"></script>
+<script src="menu.js?v=023e7c38"></script>
+<script src="equipe-calcul.js?v=bcd2a127"></script>
+<script src="portraits.js?v=3bec081b"></script>
+<script src="equipe.js?v=88ef5729"></script>
+<script src="prerequis.js?v=7ee6b90d"></script>
+<script src="objets.js?v=37b024c4"></script>
+<script src="bestiaire.js?v=64f1f391"></script>
+<script src="ateliers-calcul.js?v=561f3cc3"></script>
+<script src="ateliers.js?v=4eb88544"></script>
+<script src="opti-calcul.js?v=bdeb68ee"></script>
+<script src="builds-calcul.js?v=db97ed05"></script>
+<script src="builds.js?v=93a36b28"></script>
+<script src="opti.js?v=864daa22"></script>
+<script src="inventaire-calcul.js?v=26decf3c"></script>
+<script src="inventaire.js?v=0bb7eaa7"></script>
+<script src="quetes-calcul.js?v=074a51f5"></script>
+<script src="quetes.js?v=568e1460"></script>
+<script src="accueil-calcul.js?v=e33d1d3d"></script>
+<script src="accueil.js?v=51f8927b"></script>
+</body>
+</html>

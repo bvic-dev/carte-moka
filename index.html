@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carte des récoltes de Moka Online</title>
+<meta name="description" content="Carte interactive des gisements, arbres et plantes à récolter dans Moka Online. Site de fan non officiel.">
+<link rel="stylesheet" href="style.css?v=e299ae71">
+<link rel="stylesheet" href="menu.css?v=f25c2b10">
+</head>
+<body>
+<nav id="menu" aria-label="Menu du site"></nav>
+<aside id="panneau">
+  <h1>Carte des récoltes</h1>
+  <form id="recherche" role="search">
+    <input id="q" type="search" placeholder="Frêne, zaap, 145, 222" aria-label="Coordonnées, ressource ou lieu" autocomplete="off">
+    <button>Chercher</button>
+  </form>
+  <p id="message" role="status"></p>
+  <div id="gps" hidden><span></span><button type="button">Arrêter</button><p id="legende" hidden><i class="faite"></i>scannée <i class="a-faire"></i>à faire</p></div>
+  <details id="recoltes" open hidden>
+    <summary>Mokas en récolte <span id="recoltes-n"></span></summary>
+    <ul id="recoltes-liste"></ul>
+  </details>
+  <details id="filtres" open>
+    <summary>Lieux et ressources <span id="total"></span></summary>
+    <div class="tout"><button type="button" id="tout">Tout afficher</button><button type="button" id="rien">Tout masquer</button></div>
+    <div id="liste"></div>
+  </details>
+  <div id="arrete" hidden><span></span><button type="button" id="reprendre" class="principal">Reprendre</button><button type="button" id="oublier">Oublier</button></div>
+  <fieldset class="zones">
+    <legend>Zone à scanner</legend>
+    <button type="button" id="choix-biome" aria-pressed="false">Choisir des biomes</button>
+    <button type="button" id="selection" aria-pressed="false">Tracer un rectangle</button>
+    <button type="button" id="tout-scanner">Tout scanner</button>
+  </fieldset>
+  <details id="chasse">
+    <summary>Zaaps trouvés <span id="chasse-n"></span></summary>
+    <ul id="chasse-liste"></ul>
+  </details>
+  <details id="convois" open hidden>
+    <summary>Caravanes <span id="convois-n"></span></summary>
+    <ul id="convois-liste"></ul>
+  </details>
+  <details id="zones-monstres">
+    <summary>Monstres par zone</summary>
+    <label class="ligne"><input type="checkbox" id="voir-faune"><span>Afficher sur la carte</span></label>
+    <p class="note">Clique sur un monstre pour voir où le trouver.</p>
+    <ul id="faune-liste"></ul>
+  </details>
+  <details id="zones-ressources">
+    <summary>Ressources par zone</summary>
+    <p class="note">Clique sur une ressource pour voir ses biomes. Seuls 12 biomes sur 31 en ont.</p>
+    <ul id="flore-liste"></ul>
+  </details>
+  <details id="monstres">
+    <summary>Monstres rares <span id="monstres-n"></span></summary>
+    <p class="note">Coche ceux que tu as battus. Clique sur un nom pour voir où tu l’as croisé.</p>
+    <ul id="monstres-liste"></ul>
+  </details>
+  <section id="edition" hidden>
+    <button type="button" id="ouvrir-ajout" class="principal">Ajouter un gisement</button>
+    <button type="button" id="ouvrir-import">Importer depuis le jeu</button>
+    <button type="button" id="exporter">Exporter les gisements</button>
+    <div class="paire"><button type="button" id="sauvegarder">Sauvegarder tout</button><button type="button" id="restaurer">Restaurer</button></div>
+    <p id="derniere-sauvegarde"></p>
+    <p id="attente"></p>
+  </section>
+  <p class="credit">Site de fan non officiel. Moka Online appartient à ses créateurs.</p>
+  <p class="credit"><a href="installer.html">Installer l’extension</a></p>
+</aside>
+
+<main id="carte" tabindex="0" aria-label="Carte du monde. Flèches pour se déplacer, + et − pour zoomer.">
+  <canvas id="fond"></canvas>
+  <div id="reperes"></div>
+  <div id="faune"></div>
+  <div id="caravanes"></div>
+  <div id="recolteurs"></div>
+  <div id="moi" hidden role="img" aria-label="Position de ton Moka"></div>
+</main>
+
+<div id="zoom">
+  <button type="button" id="plus" aria-label="Zoomer">+</button>
+  <button type="button" id="moins" aria-label="Dézoomer">−</button>
+  <button type="button" id="monde">Monde</button>
+  <button type="button" id="ou-suis-je" hidden>Mon Moka</button>
+</div>
+<output id="curseur"></output>
+<section id="fiche" hidden aria-live="polite"></section>
+<div id="toast" role="status" hidden></div>
+
+<dialog id="dlg-import">
+  <form id="form-import">
+    <h2>Importer depuis le jeu</h2>
+    <p class="note">Ouvre une source, copie toute la page obtenue, puis colle-la ci-dessous.</p>
+    <ul>
+      <li><a href="https://mokaonline.com/api/world/resource-sites" target="_blank" rel="noopener">Cellule où tu es</a> — gisements présents et quantités restantes.</li>
+      <li><a href="https://mokaonline.com/api/world/resource-missions" target="_blank" rel="noopener">Tes récoltes passées</a> — tous les lieux déjà récoltés.</li>
+      <li><a href="https://mokaonline.com/api/world-exploration/echoes" target="_blank" rel="noopener">Tes zaaps</a> — ceux que tu as découverts, et celui de ta cellule.</li>
+    </ul>
+    <textarea id="json" rows="8" aria-label="Contenu copié" required></textarea>
+    <p class="note">Seuls les zaaps, les lieux, les ressources et les quantités sont gardés. Tes Mokas et ton camp sont ignorés.</p>
+    <p class="erreur" id="err-import" role="alert"></p>
+    <div class="actions"><button type="button" data-fermer>Annuler</button><button class="principal">Importer</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-restaurer">
+  <form id="form-restaurer">
+    <h2>Restaurer une sauvegarde</h2>
+    <p class="note">Le contenu s’ajoute à ta carte, tes builds et tes objectifs. Rien n’est effacé.</p>
+    <label>Fichier de sauvegarde <input type="file" id="fichier" accept=".json,application/json" required></label>
+    <label class="case"><input type="checkbox" id="ami"> C’est la sauvegarde d’un ami</label>
+    <p class="note">Dans ce cas, ses monstres battus, ses zaaps éveillés et ses scans ne comptent pas comme les tiens. Ses builds et objectifs sont ignorés.</p>
+    <p class="erreur" id="err-restaurer" role="alert"></p>
+    <div class="actions"><button type="button" data-fermer>Annuler</button><button class="principal">Restaurer</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-ajout">
+  <form id="form-ajout">
+    <h2>Ajouter un gisement</h2>
+    <label>Coordonnées <input id="ou" placeholder="145, 222" autocomplete="off" required></label>
+    <label>Ressource <select id="res"></select></label>
+    <div id="nouvelle" hidden>
+      <label>Nom <input id="nom" maxlength="60"></label>
+      <label>Type <select id="metier"></select></label>
+    </div>
+    <p class="erreur" id="err-ajout" role="alert"></p>
+    <div class="actions"><button type="button" data-fermer>Annuler</button><button class="principal">Ajouter</button></div>
+  </form>
+</dialog>
+
+<script src="data/carte.js?v=b1655062"></script>
+<script src="data/noms.js?v=dab535ca"></script>
+<script src="data/gisements.js?v=f0427170"></script>
+<script src="menu.js?v=023e7c38"></script>
+<script src="equipe-calcul.js?v=bcd2a127"></script>
+<script src="portraits.js?v=3bec081b"></script>
+<script src="sauvegarde.js?v=0f0d4761"></script>
+<script src="app.js?v=71ffb851"></script>
+<script src="carte-mokas.js?v=3b8d7e97"></script>
+</body>
+</html>

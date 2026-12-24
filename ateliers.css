@@ -1,0 +1,21 @@
+/* Ateliers */
+#a-genres{flex-wrap:wrap}
+.case-a{display:flex;align-items:center;gap:7px;font-weight:600;cursor:pointer}
+.case-a input{width:17px;height:17px;margin:0;accent-color:var(--encre)}
+#a-liste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.recette{display:grid;grid-template-columns:48px 1fr auto;gap:2px 12px;align-content:start;padding:14px;border-radius:10px;background:var(--carte);min-width:0}
+.recette>img,.recette>.sans{grid-row:span 2;width:48px;height:48px;object-fit:contain}
+.recette .sans{display:grid;place-items:center;border-radius:10px;background:#d3e0e3;font-weight:700;font-size:20px}
+.recette h2{font-size:17px;overflow-wrap:anywhere;align-self:end}
+.recette .quoi{grid-column:2/-1}
+.recette .combien{font-weight:700;white-space:nowrap}
+.oui .combien{align-self:start;background:var(--encre);color:#fff;border-radius:10px;padding:1px 9px}
+.recette ul{grid-column:1/-1;list-style:none;margin:10px 0 0;padding:10px 0 0;border-top:1px solid #14303a26}
+.recette li{display:grid;grid-template-columns:22px 1fr auto;gap:0 8px;align-items:center;padding:3px 0;font-size:14px}
+.recette li img,.recette li .sans{width:22px;height:22px;object-fit:contain;font-size:12px;border-radius:5px}
+.recette li b{font-variant-numeric:tabular-nums}
+.recette li.manque b{color:var(--alerte)}
+.recette li small{grid-column:2/-1;font-size:13px;color:var(--doux)}
+.recette.inconnue{background:none;border:2px dashed var(--bord);padding:12px}
+.recette.inconnue .combien{font-size:13px;color:var(--doux)}
+@media(max-width:480px){#a-liste{grid-template-columns:1fr}}

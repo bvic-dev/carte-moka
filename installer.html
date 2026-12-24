@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installer l’extension, Carte Moka</title>
+<meta name="description" content="Installer l’extension Carte Moka dans Chrome, pas à pas. Site de fan non officiel.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="equipe.css?v=b0e3a2de">
+<link rel="stylesheet" href="menu.css?v=f25c2b10">
+<link rel="stylesheet" href="socle.css?v=c660d40d">
+<link rel="stylesheet" href="installer.css?v=b73286f1">
+</head>
+<body>
+<nav id="menu" aria-label="Menu du site"></nav>
+<main class="page">
+  <div class="titre-page"><div><h1>Installer l’extension</h1><p>Elle remplit le site avec ta partie. Compte deux minutes, sur un ordinateur.</p></div></div>
+  <section class="feuille">
+    <h2>Pas à pas</h2>
+    <ol class="pas">
+      <li><strong>Télécharge le fichier.</strong> <a class="btn p" href="carte-moka-extension.zip" download>Télécharger l’extension</a></li>
+      <li><strong>Décompresse-le</strong> dans un dossier que tu garderas. Si tu supprimes ce dossier, l’extension disparaît.</li>
+      <li><strong>Ouvre la page des extensions.</strong> Copie <code>chrome://extensions</code> dans la barre d’adresse. Un site n’a pas le droit d’ouvrir cette page pour toi.</li>
+      <li><strong>Active le « Mode développeur »</strong>, en haut à droite.</li>
+      <li><strong>Clique sur « Charger l’extension non empaquetée »</strong> et choisis le dossier <code>carte-moka-extension</code>.</li>
+      <li><strong>Recharge le jeu et ce site.</strong> Un bouton « Charger la map » apparaît en haut du jeu quand tu explores.</li>
+    </ol>
+    <p>Marche avec Chrome, et normalement avec Edge et Brave. Pas sur téléphone.</p>
+  </section>
+  <section class="feuille">
+    <h2>Ce qu’elle fait</h2>
+    <ul>
+      <li>Elle lit dans le jeu tes Mokas, ton sac, tes quêtes et les maps que tu visites.</li>
+      <li>Elle peut te montrer la sortie à prendre pour aller quelque part.</li>
+    </ul>
+    <h2>Ce qu’elle ne fait pas</h2>
+    <ul>
+      <li>Elle ne clique pas et ne joue pas à ta place.</li>
+      <li>Elle ne lit pas ton mot de passe et n’envoie rien ailleurs : tout reste dans ton navigateur.</li>
+    </ul>
+    <h2>Mettre à jour</h2>
+    <p>Télécharge le nouveau fichier, remplace le contenu du dossier, puis clique sur ↻ dans la page des extensions. Recharge ensuite le jeu et ce site.</p>
+  </section>
+</main>
+<footer id="mention">Site de fan non officiel. Moka Online appartient à ses créateurs.</footer>
+<script src="menu.js?v=023e7c38"></script>
+<script>for (const a of document.querySelectorAll('#menu [aria-current]')) a.removeAttribute('aria-current');</script>
+</body>
+</html>

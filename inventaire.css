@@ -1,0 +1,47 @@
+/* Objets : sac, à trouver, marché */
+#i-avec{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+#i-avec.ouvert{grid-template-columns:minmax(0,1fr) 340px}
+#i-corps h2{font-size:21px;margin:26px 0 10px}
+#i-corps>h2:first-child{margin-top:0}
+#i-avance{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 24px}
+#i-avance:empty{display:none}
+#i-avance li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+#i-avance .barre{grid-column:1/-1;margin:2px 0 0;max-width:none}
+.i-monnaies{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 26px}
+.i-monnaies li{display:flex;align-items:center;gap:7px}
+.i-monnaies :is(img,.sans){width:28px;height:28px;object-fit:contain}
+.i-monnaies b{font-size:17px}
+.groupe{border-top:1px solid var(--trait)}
+.groupe summary{display:flex;align-items:baseline;gap:10px;padding:15px 2px;font-size:17px;font-weight:700;cursor:pointer;list-style:none}
+.groupe summary::-webkit-details-marker{display:none}
+.groupe summary span{color:var(--doux);font-weight:400;font-size:16px}
+.groupe summary::after{content:"Ouvrir";margin-left:auto;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.groupe[open] summary::after{content:"Replier"}
+.groupe[open]{padding-bottom:18px}
+.groupe .btn{margin-top:8px}
+/* Volet : le détail d'un objet */
+#i-volet{width:auto;margin:0;border:0;inset:auto;color:var(--encre);position:sticky;top:84px;max-height:calc(100dvh - 100px);overflow:auto;background:var(--papier);border-radius:14px;padding:14px 22px 22px}
+#i-volet .fermer{float:right;min-height:32px;font-size:14px}
+#i-volet .grande{clear:both;display:grid;place-items:center;height:150px;border-radius:10px;background:var(--carte);margin-bottom:14px}
+#i-volet .grande.absent{background:none;border:2px dashed var(--bord)}
+#i-volet .grande :is(img,.sans){width:112px;height:112px;object-fit:contain;font-size:44px}
+#i-volet h2{font-size:21px;outline-offset:4px}
+#i-volet h3{font-size:15px;margin:16px 0 4px}
+#i-volet ul{margin:0;padding:0;list-style:none}
+#i-volet li+li{margin-top:5px}
+#i-volet .sous-texte{color:var(--doux)}
+.etat-objet{margin-top:8px;font-weight:600}
+.gestes{display:grid;gap:8px;margin-top:20px}
+/* Marché */
+.i-buts{list-style:none;margin:8px 0 0;padding:0}
+.i-buts>li{display:grid;grid-template-columns:44px minmax(150px,1fr) minmax(0,1.6fr) 90px;gap:4px 16px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--trait)}
+.i-buts>li.oui{background:var(--carte);border:0;border-radius:10px;margin-bottom:6px}
+.i-buts>li>:is(img,.sans){width:44px;height:44px;object-fit:contain}
+.i-buts strong{display:block;line-height:1.25}
+.i-buts small{color:var(--doux);font-size:13px}
+.i-pistes p{font-size:15px;line-height:1.35}
+.i-etiquette{font-size:13px;font-weight:700;color:var(--doux)}
+.oui .i-etiquette{color:var(--encre)}
+@media(max-width:1000px){#i-avec.ouvert{grid-template-columns:minmax(0,1fr)}#i-volet{position:fixed;z-index:6;width:auto;max-width:none;left:8px;right:8px;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));max-height:78dvh}}
+@media(max-width:820px){.i-buts>li{grid-template-columns:44px 1fr auto}.i-pistes{grid-column:2/-1;grid-row:2}}
+

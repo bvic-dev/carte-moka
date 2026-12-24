@@ -1,0 +1,30 @@
+/* Quêtes */
+#q-avance{height:12px;border-radius:6px;max-width:none;margin:0 0 16px;background:#ffffff40}
+#q-avance i{background:#fff;box-shadow:none}
+#q-corps h2{font-size:21px;margin-bottom:10px}
+.q-liste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:12px;align-items:start}
+.quete{background:var(--carte);border-radius:10px;padding:16px 18px;min-width:0}
+.quete.prete{background:var(--miel)}
+.quete>p{margin-top:6px;max-width:68ch}
+.q-tete{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:baseline}
+.quete h3{font-size:17px;margin:0}
+.q-etat{font-size:13px;font-weight:700;color:var(--doux)}
+.prete .q-etat{background:var(--soleil);color:var(--encre);border-radius:6px;padding:2px 9px}
+.q-etat.ok{color:var(--reussi)}
+.q-jauges{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.q-jauges li{display:grid;grid-template-columns:1fr auto;gap:3px 12px}
+.q-jauges .barre{grid-column:1/-1;max-width:none;margin:0}
+.prete .barre{background:#fff}
+.q-jauges .fait b{color:var(--reussi)}
+.q-gains{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px}
+.q-gains li{display:flex;align-items:center;gap:7px;font-weight:600;font-size:15px}
+.q-gains img,.q-gains .sans{width:28px;height:28px;object-fit:contain}
+.q-gains .sans{display:grid;place-items:center;border-radius:6px;background:#d3e0e3}
+.q-lien{display:inline-block;background:var(--encre);color:#fff;font-weight:600;text-decoration:none;border-radius:8px;padding:7px 13px}
+.q-liens:empty{display:none}
+#q-corps summary{font-size:21px;font-weight:700;cursor:pointer}
+.q-finies{list-style:none;margin:12px 0 0;padding:0}
+.q-finies>li{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,1.8fr);gap:4px 18px;align-items:center;padding:9px 0;border-top:1px solid var(--trait)}
+.q-finies small{display:block;color:var(--doux);font-size:13px}
+.q-finies .q-gains{margin:0}
+@media(max-width:600px){.q-finies>li{grid-template-columns:1fr}}

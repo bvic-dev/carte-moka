@@ -1,0 +1,57 @@
+/* Socle de la refonte : jetons et composants communs (docs/refonte.md). Les écrans refaits n'utilisent que ça ; les autres y passeront un par un. */
+:root{--carte:#e9f1f2;--bord:#5f7b85;--reussi:#1d7441}
+.titre-page{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 20px;color:#fff;margin:14px 0 18px}
+.titre-page h1{font-size:44px;line-height:1.05;letter-spacing:-.025em}
+.titre-page p{color:#d5e4e8;margin-top:6px;max-width:70ch}
+.titre-page .age{display:flex;align-items:center;gap:10px;color:#d5e4e8;font-size:14px}
+.feuille{background:var(--papier);border-radius:14px;padding:26px 30px;margin-bottom:16px}
+.feuille h2{font-size:21px;margin-bottom:12px}
+/* Boutons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:0 14px;border:1.5px solid var(--bord);border-radius:6px;background:none;color:var(--encre);font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--carte)}
+.btn.p{background:var(--encre);border-color:var(--encre);color:#fff}.btn.p:hover{background:#25505f}
+.btn.d{border-color:transparent;padding:0;border-width:0;background:none;text-decoration:underline;text-underline-offset:3px}
+.btn.clair{border-color:#ffffff80;color:#fff;min-height:32px;font-size:14px}.btn.clair:hover{background:#ffffff24}
+.btn[aria-pressed=true]{background:var(--encre);border-color:var(--encre);color:#fff}
+/* Segments : une seule vue à la fois */
+.segments{display:inline-flex;max-width:100%;overflow-x:auto;scrollbar-width:none;border:1.5px solid #ffffff80;border-radius:8px;color:#fff}
+.segments a{padding:8px 15px;color:inherit;font-weight:600;text-decoration:none;white-space:nowrap}
+.segments a+a{border-left:1.5px solid #ffffff80}
+.segments a:hover{background:#ffffff24}
+.segments a[aria-current]{background:var(--papier);color:var(--encre)}
+/* Filtres */
+.filtres{display:flex;flex-wrap:wrap;gap:6px}
+.filtres button{border-color:transparent;min-height:34px;padding:0 13px;border-radius:17px;background:var(--carte);font-size:15px}
+.filtres button[aria-pressed=true]{background:var(--encre);color:#fff}
+.champ{min-height:36px;padding:0 11px;border:1.5px solid var(--bord);border-radius:6px;background:#fff}
+.champ::placeholder{color:var(--doux);opacity:1}
+.barre-outils .champ{flex:1 1 220px;max-width:320px}
+.barre-outils{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:20px}
+/* Ligne : image ou visage, texte, action */
+.ligne{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--trait)}
+.ligne>div{flex:1;min-width:0}.ligne strong{display:block;line-height:1.25}
+.ligne span.sous-texte{color:var(--doux);font-size:15px}
+.ligne>img,.ligne>.sans{width:44px;height:44px;object-fit:contain;flex:none}
+.sans{display:grid;place-items:center;border-radius:8px;background:#d3e0e3;font-weight:700}
+.agir{background:var(--miel);border:0;border-radius:10px;padding:13px 16px;margin-bottom:8px}
+.agir strong{font-size:17px}
+.agir .btn{border-color:var(--encre)}
+/* Cases : les objets, comme dans un sac */
+.cases{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.cases button{position:relative;width:100%;height:100%;min-height:138px;display:grid;grid-template-rows:64px 1fr;justify-items:center;gap:6px;padding:26px 6px 9px;border:2px solid transparent;border-radius:10px;background:var(--carte);font-size:13px;line-height:1.2;font-weight:600;text-align:center}
+.cases button:hover{border-color:var(--bord)}
+.cases button[aria-pressed=true]{border-color:var(--encre);background:#fff}
+.cases img,.cases .sans{width:60px;height:60px;object-fit:contain}
+.cases .nb{position:absolute;top:6px;right:7px;padding:1px 7px;border-radius:10px;background:var(--encre);color:#fff;font-size:13px;font-variant-numeric:tabular-nums}
+.cases .absent{background:none;border:2px dashed var(--bord)}
+.cases small{display:block;margin-top:3px;font-weight:400;color:var(--doux);font-size:13px}
+.cases .fait::before{content:"✓"!important}
+.cases .vise::before{content:"★";position:absolute;top:4px;left:7px;font-size:16px}
+/* Message : ce qui se passe, puis quoi faire */
+.message{padding:26px 4px;color:var(--doux);font-size:16px;max-width:60ch}.message strong{display:block;color:var(--encre);font-size:18px}
+@media(max-width:700px){.segments a{padding:11px 13px}.titre-page h1{font-size:32px}.feuille{padding:18px 15px;border-radius:12px}.btn,.filtres button,.champ{min-height:44px}.btn.clair{min-height:40px}.ligne{flex-wrap:wrap}.ligne>div{flex:1 1 190px}.ligne .btn{margin-left:58px}.cases{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#sousmenu{margin:4px 0 6px}
+#sousmenu[hidden]{display:none!important}
+.pied{margin:0 0 4px;text-align:center;font-size:13px;color:#fff}
+.pied a{color:inherit}
