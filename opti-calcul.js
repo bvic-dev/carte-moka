@@ -16,10 +16,10 @@
     const i = s.agility + s.luck / 2;
     return { pv: Math.round(s.health_point + 2 * niv + (s.physical_defense + s.magic_defense) / 10), mana: Math.round(s.intelligence + s.wisdom / 2), regenMana: Math.round(0.4 * (s.wisdom + s.intelligence / 2)), energie: Math.round(s.strength + s.agility / 2), regenEnergie: Math.round(0.4 * (s.agility + s.strength / 2)), initiative: Math.round(i <= 120 ? i : 120 + 0.4 * (i - 120)) };
   }
-  // Pour porter une rune, le jeu compare d'autres valeurs que celles affichées, sans l'équipement (même document, section F).
+  // Pour porter une rune, le jeu compare les valeurs affichées sur la fiche, arrondies, sans l'équipement (depuis la mise à jour du 24/12/2026 au soir).
   function pourPrerequis(s, niv) {
-    const t = Math.trunc;
-    return { ...s, health: s.health_point + 2 * niv + t((s.physical_defense + s.magic_defense) / 10), mana: s.intelligence + t(s.wisdom / 2), energy: s.strength + t(s.agility / 2), mana_regen: s.wisdom + t(s.intelligence / 2), energy_regen: s.agility + t(s.strength / 2), initiative: s.agility * t(s.luck / 10) };
+    const d = derivees(s, niv);
+    return { ...s, health: d.pv, mana: d.mana, energy: d.energie, mana_regen: d.regenMana, energy_regen: d.regenEnergie, initiative: d.initiative };
   }
   // { ok, niveau: niveau manquant, manques: [[stat, a, demandé]], points: prix pour y arriver, ou null si on ne sait pas }
   function peutPorter(rune, base, niv) {
