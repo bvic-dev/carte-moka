@@ -1,7 +1,8 @@
-/* Page « Installer », version publique seulement. */
+/* Pages « Installer » et « Nouveautés ». */
 .pas{padding-left:1.4em;display:grid;gap:14px;max-width:70ch}
 .pas .btn{margin:0 0 0 6px}
 .page .feuille+.feuille{margin-top:16px}
+.neuf-marque{margin-left:10px;padding:2px 8px;border-radius:6px;background:#ffc53d;color:var(--encre);font-size:13px}
 
 .feuille ul,.feuille p{max-width:70ch}
 .feuille code{background:var(--carte);border-radius:6px;padding:2px 6px;white-space:nowrap}
