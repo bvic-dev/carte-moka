@@ -3,7 +3,7 @@
 (() => {
   const I = window.InventaireCalcul, CLE_I = 'carte-moka-inventaire', CLE_C = 'carte-moka-collection', CLE_B = 'carte-moka-objectifs', { TYPES, stat, nomObjet, sansAccent, image } = window.Objets;
   const GENRES = [['tous', 'Tout'], ['ressource', 'Ressources'], ['equipement', 'Équipement'], ['rune', 'Runes'], ['plat', 'Plats'], ['sceau', 'Sceaux']];
-  const GROUPES_I = { fabriquer: 'Fabricable maintenant', marche: 'À acheter au marché', recolte: 'À récolter', manque: 'Il manque des ingrédients', combat: 'Au combat', chercher: 'Gisement à découvrir', apprendre: 'Recette à apprendre', inconnu: 'Origine inconnue' };
+  const GROUPES_I = { fabriquer: 'Fabricable maintenant', marche: 'À acheter au marché', recolte: 'À récolter', butin: 'Butin de monstre', manque: 'Il manque des ingrédients', combat: 'Au combat', chercher: 'Gisement à découvrir', apprendre: 'Recette à apprendre', inconnu: 'Origine inconnue' };
   const MONNAIES = { hornmark: 'Marque-Corne', cubit: 'Cubit', obol: 'Obole', eyemark: 'Marque-Œil', rootseed: 'Graine-Racine' }, RARETES = { uncommon: 'Peu commun', rare: 'Rare', epic: 'Épique', legendary: 'Légendaire' };
   const ETATS = { active: 'En vente', ordered: 'Vendue', cancelled: 'Annulée', expired: 'Expirée' };
   const PARTIES_I = { ressources: 'les ressources', plats: 'les plats', sceaux: 'les sceaux', monnaies: 'les monnaies', ventes: 'tes offres', marche: 'le marché', caravanes: 'tes caravanes' };
@@ -20,7 +20,7 @@
     const gisements = {}, biomes = {};
     try { for (const g of lireSavoir()?.gisements || []) gisements[g.res] = (gisements[g.res] || 0) + 1; } catch { /* carte illisible : pas de gisement annoncé */ }
     for (const [b, v] of Object.entries(window.RESSOURCES_BIOMES || {})) for (const r of new Set(Object.values(v).flat())) (biomes[r] ||= []).push(b);
-    const objets = I.rassembler({ inv, ateliers, opti, catalogue: window.CATALOGUE_RESSOURCES });
+    const objets = I.rassembler({ inv, ateliers, opti, catalogue: window.CATALOGUE_RESSOURCES, runes: window.CATALOGUE_RUNES });
     let neuf = false;
     for (const k of I.preuves(objets, inv, bestiaire)) if (!Object.hasOwn(collection, k)) { collection[k] = [Date.now(), 'vu']; neuf = true; }
     if (neuf) ecrireLocal(CLE_C, collection);
@@ -44,7 +44,8 @@
     if (p.quoi === 'recolte') return `${p.nb} gisement${p.nb > 1 ? 's' : ''} connu${p.nb > 1 ? 's' : ''} sur ta carte`;
     if (p.quoi === 'chercher') return `Gisement à découvrir : ${biomesDe(p.biomes)}`;
     if (p.quoi === 'combat') return `Sans doute sur ${enumerer(p.monstres.map(nomMonstre))}${p.monstres.length > 1 ? ', qui ont' : ', qui a'} encore du butin caché`;
-    return p.quoi === 'apprendre' ? 'Recette pas encore apprise' : 'Le jeu ne dit pas où le trouver';
+    if (p.quoi === 'butin') return `Déjà trouvé sur ${enumerer(p.monstres.map(nomMonstre))}`;
+    return p.quoi === 'apprendre' ? 'Recette pas encore apprise' : p.rune ? 'Ne se fabrique pas à l’atelier. Peut-être un butin de monstre : le jeu ne le dit pas' : 'Le jeu ne dit pas où le trouver';
   }
   function viser(o) { const i = objectifs.indexOf(o.cle); if (i < 0) objectifs.push(o.cle); else objectifs.splice(i, 1); ecrireLocal(CLE_B, objectifs); annoncer(`${nomObjet(o)} ${i < 0 ? 'ajouté à' : 'retiré de'} tes objectifs.`); dessiner(); }
   function marquer(o) { if (eu(o)) delete collection[o.cle]; else collection[o.cle] = [Date.now(), 'main']; ecrireLocal(CLE_C, collection); annoncer(eu(o) ? `${nomObjet(o)} : noté comme déjà eu.` : `${nomObjet(o)} : remis dans ce qui te manque.`); dessiner(); }
@@ -58,7 +59,7 @@
   // Où cliquer pour l'obtenir : la carte, la recette, le monstre.
   function lien(o, p) {
     if (p.quoi === 'recolte') return ['Voir sur la carte', `index.html#ressource=${o.id}`];
-    if (p.quoi === 'combat') return ['Voir le monstre', `index.html#monstre=${p.monstres[0] === 'black_sheep' ? 'cursed_sheep' : p.monstres[0]}`];
+    if (['combat', 'butin'].includes(p.quoi)) return ['Voir le monstre', `index.html#monstre=${p.monstres[0] === 'black_sheep' ? 'cursed_sheep' : p.monstres[0]}`];
     if (p.quoi === 'marche') return ['Voir le marché', '#marche'];
     if (p.quoi === 'chercher') return ['Voir où chercher', `index.html#ressource=${o.id}`];
     return ['fabriquer', 'manque'].includes(p.quoi) ? ['Voir la recette', '#ateliers', () => versAtelier(o)] : null;
@@ -69,7 +70,7 @@
     if (!o) { if (v.open) v.close(); return; }
     const nom = nomObjet(o), l = I.pistes(o, tout.contexte), vise = objectifs.includes(o.cle), usages = (tout.contexte.ateliers?.recettes || []).filter((r) => Array.isArray(r.cout) && r.cout.some(([x]) => x === o.id));
     const go = l.map((p) => lien(o, p)).find(Boolean), k = o.genre === 'ressource' && (tout.contexte.gisements[o.id] || tout.contexte.biomes[o.id]) ? prep.mokas.map((m) => [m, window.Prerequis?.manques(m, o.id)]) : null, peuvent = k?.filter(([, x]) => x && !x.length);
-    refaire(v, [h('button', { type: 'button', class: 'btn d fermer', 'data-f': 'volet:fermer', onclick: fermer }, 'Fermer'), h('div', { class: `grande ${o.nb ? '' : 'absent'}` }, imageDe(o)), h('h2', { tabindex: '-1', 'data-f': 'volet:titre' }, nom), h('p', { class: 'sous-texte' }, resume(o)),
+    refaire(v, [h('button', { type: 'button', class: 'btn d fermer', 'data-f': 'volet:fermer', onclick: fermer }, 'Fermer'), h('div', { class: `grande ${o.nb ? '' : 'absent'}` }, imageDe(o)), h('h2', { tabindex: '-1', 'data-f': 'volet:titre' }, nom), h('p', { class: 'sous-texte' }, resume(o)), o.effet ? h('p', {}, o.effet) : '',
       (o.stats || []).length ? h('p', {}, o.stats.map(([s, a, b]) => `${stat(s)} ${a} à ${b}`).join(', ')) : '',
       h('p', { class: 'etat-objet' }, o.nb ? `Tu en as ${o.nb}.` : eu(o) ? 'Tu en as déjà eu, tu n’en as plus.' : 'Tu n’en as jamais eu.'),
       h('h3', {}, 'Comment en avoir'), h('ul', {}, l.map((p) => h('li', {}, `${direPiste(p)}.`)), k?.some(([, x]) => x) ? h('li', {}, !peuvent.length ? 'D’après nos relevés, aucun de tes Mokas ne remplit les conditions.' : peuvent.length === k.length ? 'Tous tes Mokas peuvent le récolter.' : `Peuvent le récolter : ${enumerer(peuvent.map(([m]) => m.nom))}.`) : ''),
@@ -103,7 +104,7 @@
       ...bloc('Offres des autres joueurs', autres.map((v) => { const o = bien(v); return ligne(v, `${dire(v.prix)}${v.trajet ? `. Trajet d’environ ${minutes(v.trajet * 1000)}` : ''}`, eu(o) ? 'Déjà eu' : 'Jamais eu', !eu(o)); }), illisible('marche') || 'Personne d’autre ne vend rien pour le moment.'), inv?.marche && !inv.marche.tout ? h('p', { class: 'note' }, 'Seules les 200 premières offres sont lues.') : ''];
   }
   function manquants() {
-    return [...tout.objets.values()].filter((o) => o.dansLeJeu && !eu(o)).map((o) => ({ o, l: I.pistes(o, tout.contexte) })).sort((a, b) => I.RANGS[a.l[0].quoi] - I.RANGS[b.l[0].quoi] || (a.l[0].manques?.length || 0) - (b.l[0].manques?.length || 0) || (a.o.niveau || 0) - (b.o.niveau || 0) || parNom(a.o, b.o));
+    return [...tout.objets.values()].filter((o) => (o.dansLeJeu || o.auMarche) && !eu(o)).map((o) => ({ o, l: I.pistes(o, tout.contexte) })).sort((a, b) => I.RANGS[a.l[0].quoi] - I.RANGS[b.l[0].quoi] || (a.l[0].manques?.length || 0) - (b.l[0].manques?.length || 0) || (a.o.niveau || 0) - (b.o.niveau || 0) || parNom(a.o, b.o));
   }
   function vueTrouver() {
     const tous = manquants().filter(({ o }) => garde(o)), vises = [...tout.objets.values()].filter((o) => objectifs.includes(o.cle) && garde(o)), cherche = !!$('i-q').value.trim();
@@ -124,7 +125,7 @@
     const jeu = [...tout.objets.values()].filter((o) => o.dansLeJeu), manque = jeu.filter((o) => !eu(o)).length, sortes = [...tout.objets.values()].filter((o) => o.nb > 0).length, actives = (inv?.ventes || []).filter((v) => v.etat === 'active').length;
     if (vue === 'trouver') ecrire($('t-inventaire'), manque ? `${manque} objets à trouver` : 'Tu as tout trouvé !');
     ecrire($('i-resume'), !tout.complet && vue !== 'marche' ? 'Une partie du jeu n’a pas encore été lue : les totaux vont bouger.' : vue === 'sac' ? `${sortes} sortes d’objets. Clique sur un objet pour voir son détail.` : vue === 'trouver' ? `Tu en as déjà eu ${jeu.length - manque} sur ${jeu.length}.` : actives ? `${actives} offre${actives > 1 ? 's' : ''} en cours.` : inv?.ventes ? 'Tu n’as rien en vente.' : 'Tes offres n’ont pas encore été lues.');
-    refaire($('i-avance'), vue !== 'trouver' ? [] : GENRES.slice(1).map(([g, n]) => { const l = jeu.filter((o) => o.genre === g), a = l.filter(eu).length; return l.length ? h('li', {}, h('span', {}, g === 'rune' ? 'Runes d’atelier' : n), h('b', { class: 'num' }, `${a} / ${l.length}`), h('div', { class: 'barre', 'aria-hidden': 'true' }, h('i', { style: { width: `${100 * a / l.length}%` } }))) : null; }).filter(Boolean));
+    refaire($('i-avance'), vue !== 'trouver' ? [] : GENRES.slice(1).map(([g, n]) => { const l = jeu.filter((o) => o.genre === g), a = l.filter(eu).length; return l.length ? h('li', {}, h('span', {}, n), h('b', { class: 'num' }, `${a} / ${l.length}`), h('div', { class: 'barre', 'aria-hidden': 'true' }, h('i', { style: { width: `${100 * a / l.length}%` } }))) : null; }).filter(Boolean));
     refaire($('i-corps'), (vue === 'sac' ? vueSac() : vue === 'marche' ? vueVentes() : vueTrouver()).filter(Boolean));
     if (vue === 'marche') choisi = null;
     volet();
