@@ -1,6 +1,7 @@
 // Textes français des quêtes, relevés dans le jeu le 24/12/2026 : [titre, description]. À compléter après une mise à jour du jeu.
 // Une quête inconnue d'ici s'affiche quand même, avec son nom anglais.
 window.QUETES = {
+  q_first_chapter: ["Le premier chapitre", "Réclame les récompenses des quarante premières quêtes de ton journal. Celles qui arriveront plus tard feront partie d’un autre chapitre."],
   q_boot_first_monster_win: ["Vaincre son premier monstre", "Gagne une rencontre en exploration ou une salle de donjon. La pierre permet d’invoquer un autre Moka."],
   q_boot_first_dungeon_win: ["Gagner votre premier combat de donjon", "Prépare un sceau de donjon et remporte une salle des Pâturages Silencieux. La dernière salle a sa propre quête."],
   q_boot_outpost_double_shift: ["Terminer les premiers services à la carrière et en forêt", "Récolte effectivement à la forêt et à la carrière pour ouvrir les plans de l’Enclume."],
@@ -85,6 +86,12 @@ window.OBJECTIFS_QUETES = {
   equipped: "Équiper une pièce sur un de tes Mokas",
   meadow_cells: "Visiter des cases différentes de la Prairie divine",
   echo_trees: "Réactiver les Arbres Écho du continent",
+  chapter_first_steps: "Premiers pas",
+  chapter_camp: "Camp",
+  chapter_combat: "Combat",
+  chapter_exploration: "Exploration",
+  chapter_craft: "Artisanat",
+  chapter_trade: "Commerce",
 };
 window.ETATS_QUETES = {
   claimable: "Récompense disponible",
@@ -135,6 +142,7 @@ window.QUETES_HISTOIRE = {
 };
 // Gains qui ne sont ni des ressources ni des runes.
 window.GAINS_QUETES = {
+  six_lights: "Aura : Les six lueurs",
   faction_hall_access: "Accès au Hall de faction", // absent des textes du jeu, traduit par nous
   bestiary_access: "Bestiaire débloqué",
   starter_rune_choice: "1 rune au choix",

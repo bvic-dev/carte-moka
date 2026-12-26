@@ -1,6 +1,10 @@
 // Nouveautés du site, la plus récente en premier. À compléter à chaque mise en ligne qui change quelque chose pour les joueurs.
 // id : augmente de 1 à chaque fois. extension : numéro de version, seulement si l'extension est à remettre à jour.
 window.NOUVEAUTES = [
+  { id: 4, date: '2026-12-26', titre: 'Le premier chapitre dans Quêtes', points: [
+    'La nouvelle quête du jeu est affichée en français, avec ses six parcours : tu vois tout de suite celui qui n’est pas fini.',
+    'Les effets des runes reprennent les nouveaux textes du jeu, plus clairs.',
+  ] },
   { id: 3, date: '2026-12-24', titre: 'Runes : la nouvelle règle du jeu', points: [
     'Le jeu compare maintenant les valeurs affichées sur la fiche de ton Moka pour savoir s’il peut porter une rune. Conseils et Builds font pareil.',
   ] },
