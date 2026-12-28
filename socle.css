@@ -14,11 +14,14 @@
 .btn.clair{border-color:#ffffff80;color:#fff;min-height:32px;font-size:14px}.btn.clair:hover{background:#ffffff24}
 .btn[aria-pressed=true]{background:var(--encre);border-color:var(--encre);color:#fff}
 /* Segments : une seule vue à la fois */
-.segments{display:inline-flex;max-width:100%;overflow-x:auto;scrollbar-width:none;border:1.5px solid #ffffff80;border-radius:8px;color:#fff}
-.segments a{padding:8px 15px;color:inherit;font-weight:600;text-decoration:none;white-space:nowrap}
-.segments a+a{border-left:1.5px solid #ffffff80}
-.segments a:hover{background:#ffffff24}
-.segments a[aria-current]{background:var(--papier);color:var(--encre)}
+.segments{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#fff}
+.segments span{font-size:15px;color:#d5e4e8;margin-right:2px}
+.segments a{display:flex;flex-direction:column;justify-content:center;min-height:42px;padding:6px 18px;border-radius:10px;background:var(--papier);color:var(--encre);font-size:16px;font-weight:700;line-height:1.15;text-decoration:none;white-space:nowrap;box-shadow:0 2px 0 #14303a55}
+.segments a small{font-size:11.5px;font-weight:600;color:var(--doux)}
+.segments a:hover{background:#dfeaec}
+.segments a.ext:not([aria-current]){background:#c9dade}
+.segments a[aria-current]{background:var(--encre);color:#fff;box-shadow:0 0 0 2px #fff}
+.segments a[aria-current] small{color:#d5e4e8}
 /* Filtres */
 .filtres{display:flex;flex-wrap:wrap;gap:6px}
 .filtres button{border-color:transparent;min-height:34px;padding:0 13px;border-radius:17px;background:var(--carte);font-size:15px}
@@ -49,9 +52,9 @@
 .cases .vise::before{content:"★";position:absolute;top:4px;left:7px;font-size:16px}
 /* Message : ce qui se passe, puis quoi faire */
 .message{padding:26px 4px;color:var(--doux);font-size:16px;max-width:60ch}.message strong{display:block;color:var(--encre);font-size:18px}
-@media(max-width:700px){.segments a{padding:11px 13px}.titre-page h1{font-size:32px}.feuille{padding:18px 15px;border-radius:12px}.btn,.filtres button,.champ{min-height:44px}.btn.clair{min-height:40px}.ligne{flex-wrap:wrap}.ligne>div{flex:1 1 190px}.ligne .btn{margin-left:58px}.cases{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}
+@media(max-width:700px){.segments{gap:7px}.segments span{display:none}.segments a{min-height:44px;padding:5px 13px;font-size:15px}.titre-page h1{font-size:32px}.feuille{padding:18px 15px;border-radius:12px}.btn,.filtres button,.champ{min-height:44px}.btn.clair{min-height:40px}.ligne{flex-wrap:wrap}.ligne>div{flex:1 1 190px}.ligne .btn{margin-left:58px}.cases{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-#sousmenu{margin:4px 0 6px}
+#sousmenu{margin:6px 0 14px}
 #sousmenu[hidden]{display:none!important}
 .pied{margin:0 0 4px;text-align:center;font-size:13px;color:#fff}
 .pied a{color:inherit;margin:0 8px}
@@ -67,3 +70,4 @@
 .trouvailles div{flex:1 1 320px}.trouvailles strong{display:block}.trouvailles span{font-size:15px}
 .feuille :is(p,li) a:not(.btn),#prerequis a{color:inherit}
 #prerequis .quoi-t{display:flex;align-items:center;gap:8px}
+.bonus .deja{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}

@@ -147,8 +147,9 @@ addEventListener('message', (e) => {
   if (e.source !== window || e.origin !== location.origin || typeof e.data?.type !== 'string') return;
   const { type } = e.data;
   if (type === 'moka-equipe') {
-    const premier = contact !== 'ok';
+    const premier = contact !== 'ok', jamais = jamaisLu();
     contact = e.data.recharger ? 'recharger' : 'ok';
+    if (jamais) setTimeout(() => marquerMenu(vueBonus), 0); // l'extension est là : ordre habituel des onglets
     if (contact === 'ok') {
       if (recevoir(e.data.equipe, e.data.portraits)) garder();
       if (premier) demander(); // la demande d'ouverture a pu partir avant que l'extension écoute
@@ -189,13 +190,13 @@ const BONUS = {
 let vueBonus = 'accueil';
 function bonus(v = vueBonus) {
   vueBonus = v;
-  const sans = contact == null && !eq && Date.now() - ouverture > 1500, x = sans && propre(BONUS, v), b = $('bonus');
+  const sans = contact == null && !eq && (jamaisLu() || Date.now() - ouverture > 1500), x = sans && propre(BONUS, v), b = $('bonus');
   document.body.classList.toggle('sans-ext', sans); document.body.classList.toggle('sans-contenu', !!(x && x[0]));
   b.hidden = !x;
   if (!x || b.dataset.vue === v) return;
   b.parentElement.append(b); // les infos d'abord, le bonus après
   b.dataset.vue = v; b.className = `feuille bonus ${x[0] ? 'besoin' : ''}`;
-  b.replaceChildren(h('div', {}, h('strong', {}, x[0] ? 'Il faut l’extension pour cet écran' : 'En bonus, avec l’extension'), h('span', {}, `${x[1]}${x[0] ? ' Elle lit ta partie dans le jeu, sur ordinateur.' : ''}`)), h('a', { class: `btn ${x[0] ? 'p' : ''}`, href: 'installer.html' }, 'Installer l’extension'));
+  b.replaceChildren(h('div', {}, h('strong', {}, x[0] ? 'Il faut l’extension pour cet écran' : 'En bonus, avec l’extension'), h('span', {}, `${x[1]}${x[0] ? ' L’extension lit ta partie dans le jeu, sur ordinateur.' : ''}`), x[0] && h('div', { class: 'deja' }, h('span', {}, 'Déjà visible sans elle :'), ecransDe(groupeDe(v)).filter((y) => !BESOIN_EXT.has(y)).map((y) => h('a', { class: 'btn', href: adresse(y) }, VUES[y][0])))), h('a', { class: `btn ${x[0] ? 'p' : ''}`, href: 'installer.html' }, 'Installer l’extension'));
 }
 
 /* ---------- Médaillons ---------- */

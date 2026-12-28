@@ -1,6 +1,12 @@
 // Nouveautés du site, la plus récente en premier. À compléter à chaque mise en ligne qui change quelque chose pour les joueurs.
 // id : augmente de 1 à chaque fois. extension : numéro de version, seulement si l'extension est à remettre à jour.
 window.NOUVEAUTES = [
+  { id: 8, date: '2026-12-28', titre: 'Une carte plus lisible, des onglets plus clairs', points: [
+    'Les monstres ne cachent plus les zaaps, les villages et les gisements : leur bulle se place à côté.',
+    'Seuls les monstres propres à un biome sont dessinés. Le Mouton Maudit et le Gardien du Pâturage vivent partout ailleurs.',
+    'Tu peux masquer les monstres dans « Lieux et ressources », comme le reste.',
+    'Les onglets de chaque partie se voient mieux. Sans l’extension, les écrans déjà utiles passent en premier.',
+  ] },
   { id: 7, date: '2026-12-28', titre: 'Le site marche maintenant sans extension', points: [
     'Bestiaire, recettes, objets, quêtes, prérequis, zaaps et villages : tout ce qu’on a découvert est visible par tous, sans rien installer.',
     'Les gisements changent de place : c’est l’extension qui les repère, map par map, et les garde dans ton navigateur.',

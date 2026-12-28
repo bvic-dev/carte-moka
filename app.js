@@ -114,6 +114,7 @@ function catalogue() {
 
 /* ---------- Symboles ---------- */
 const FORMES = {
+  patte: ['M12 11c4 0 7 4 7 7.5 0 5-4 3-7 3s-7 2-7-3C5 15 8 11 12 11zM4 6a2.2 2.7 0 1 0 .01 0zM9 1.5a2.2 2.7 0 1 0 .01 0zM15 1.5a2.2 2.7 0 1 0 .01 0zM20 6a2.2 2.7 0 1 0 .01 0z', ''],
   mining: ['M7 3h10l5 7-10 12L2 10z', 'M2 10h20M8 10l4 11 4-11'],
   logging: ['M12 1l8 11h-4l4 6h-6v5h-4v-5H4l4-6H4z', ''],
   farmer: ['M12 23C3 17 3 8 12 1c9 7 9 16 0 22z', 'M12 8v14M12 14l4-4M12 17l-4-4'],
@@ -264,6 +265,7 @@ function dessiner() {
     ctx.strokeStyle = '#ffc53d'; ctx.lineWidth = 2.5 * px; ctx.stroke(choisie.path);
   }
   if (fauneVisible) {
+    placerFaune();
     for (const g of groupesFaune) g.el.style.transform = `translate(${g.c[0] * vue.k + vue.x}px,${g.c[1] * vue.k + vue.y}px) translate(-50%,-50%)`;
   }
   for (const c of caravanes) { // trait plein : déjà parcouru ; pointillés : à venir
@@ -350,7 +352,7 @@ function majReperes() {
       const b = el('button', { type: 'button', className: pale ? 'repere possible' : 'repere', title: `${r.nom}${detail} (${coord(cell)})` }, symbole(r));
       b.setAttribute('aria-label', b.title);
       b.onclick = () => choisir(cell);
-      reperes.push({ el: b, cell, dx: Math.cos(a) * ray, dy: Math.sin(a) * ray });
+      reperes.push({ lieu: !!r.liste, el: b, cell, dx: Math.cos(a) * ray, dy: Math.sin(a) * ray });
     });
   }
   $('reperes').replaceChildren(...reperes.map((r) => r.el));
@@ -367,13 +369,17 @@ function majListe() {
   majMonstres();
   const groupes = [['Lieux', LIEUX.map((l) => ({ ...l, nom: l.pluriel || `${l.nom}s`, n: l.liste().length }))],
     ...Object.entries(window.METIERS).map(([m, titre]) => [titre, cat.filter((r) => r.metier === m)])];
+  // Les monstres se masquent au même endroit que le reste.
+  const cocheFaune = el('input', { type: 'checkbox', checked: fauneVisible });
+  cocheFaune.onchange = () => montrerFaune(cocheFaune.checked);
+  const patte = symbole({ metier: 'patte', couleur: '#8fd6a4' }), ligneFaune = el('label', { className: 'ligne' }, cocheFaune, patte, el('span', { textContent: 'Monstres de chaque biome' }), el('span', { className: 'n', textContent: new Set(Object.values(window.FAUNE).flat()).size }));
   $('liste').replaceChildren(...groupes.flatMap(([titre, rs]) => {
     if (!rs.length) return [];
     return el('fieldset', {}, el('legend', { textContent: titre }), ...rs.map((r) => {
       const c = el('input', { type: 'checkbox', checked: !masquees.has(r.code) });
       c.onchange = () => { c.checked ? masquees.delete(r.code) : masquees.add(r.code); majReperes(); };
       return el('label', { className: 'ligne' }, c, symbole(r), el('span', { textContent: r.nom }), el('span', { className: 'n', textContent: r.n }));
-    }));
+    }), ...(titre === 'Lieux' ? [ligneFaune] : []));
   }));
   const n = local.ajouts.length + Object.keys(local.epuises).length + local.zaaps.length + local.villages.length + local.pnj.length;
   $('exporter').hidden = !AVEC_FILE;
@@ -441,17 +447,46 @@ function centreBiome(b) {
   return l.reduce((m, c) => { const s = l.reduce((t, o) => t + Math.hypot(o.c[0] - c.c[0], o.c[1] - c.c[1]), 0); return s < m.s ? { s, c: c.c } : m; }, { s: Infinity }).c;
 }
 const centres = new Map();
+// Chaque bulle se met dans son biome, le plus près possible du centre, là où elle cache le moins de repères. Refait quand le zoom ou les repères changent.
+let placees = null;
+function placerFaune() {
+  if (placees?.reperes === reperes && Math.abs(placees.k / vue.k - 1) < 0.08) return;
+  placees = { k: vue.k, reperes };
+  const t = Math.max(17, Math.min(30, 13 + vue.k * 3)), gene = reperes.map((p) => [p.cell.c[0] + p.dx, p.cell.c[1] + p.dy, t / 2, t / 2, p.lieu ? 12 : 2.5]); // un zaap ou un village compte bien plus qu'un gisement
+  for (const g of groupesFaune) {
+    g.el.classList.toggle('petit', vue.k < 1.1); // téléphone, vue du monde
+    const l = (g.el.offsetWidth || 90) / 2 + 3, h = (g.el.offsetHeight || 30) / 2 + 3, centre = centres.get(g.b);
+    let mieux = null;
+    for (const { c } of parCase.get(g.b) || []) {
+      let note = Math.hypot(c[0] - centre[0], c[1] - centre[1]) * vue.k * 0.05;
+      for (const [x, y, a, b, poids] of gene) if (Math.abs(x - c[0]) * vue.k < l + a && Math.abs(y - c[1]) * vue.k < h + b) note += poids;
+      if (!mieux || note < mieux.note) mieux = { note, c };
+    }
+    g.c = mieux?.c || centre;
+    gene.push([...g.c, l, h, 12]);
+  }
+}
+const parCase = new Map(), rayons = new Map();
+function ilot(c) {
+  if (!rayons.has(c.b)) { const o = centreBiome(c.b), d = cells.filter((x) => x.b === c.b).map((x) => Math.hypot(x.c[0] - o[0], x.c[1] - o[1])).sort((a, b) => a - b); rayons.set(c.b, { o, max: d[Math.floor(d.length * 0.8)] }); }
+  const { o, max } = rayons.get(c.b);
+  return Math.hypot(c.c[0] - o[0], c.c[1] - o[1]) > max;
+}
+// Les îlots loin du reste de leur biome ne comptent pas : une bulle y semblerait parler d'autre chose.
+for (const c of cells) if (window.FAUNE[c.b] && !ilot(c)) (parCase.get(c.b) || parCase.set(c.b, []).get(c.b)).push(c);
 function construireFaune() {
   $('voir-faune').checked = fauneVisible;
   $('faune').hidden = !fauneVisible;
-  groupesFaune = fauneVisible ? [...parBiome.keys()].map((b) => {
+  // Seulement les biomes qui ont leurs propres monstres : le couple commun, le même partout ailleurs, n'apprend rien et cachait les zaaps.
+  groupesFaune = fauneVisible ? [...parBiome.keys()].filter((b) => window.FAUNE[b]).map((b) => {
     if (!centres.has(b)) centres.set(b, centreBiome(b));
     const ids = fauneDe(b), noms = ids.map((id) => [nomFaune(id), niveauxDe(id, [b])].filter(Boolean).join(' '));
-    const g = el('button', { type: 'button', className: window.FAUNE[b] ? 'groupe' : 'groupe commun', title: `${nomBiome(b)} : ${noms.join(', ')}` }, ...ids.map((id) => portrait(id) || nomFaune(id)));
+    const g = el('button', { type: 'button', className: 'groupe', title: `${nomBiome(b)} : ${noms.join(', ')}` }, ...ids.map((id) => portrait(id) || nomFaune(id)));
     g.setAttribute('aria-label', g.title);
     g.onclick = () => viserBiome(b);
-    return { el: g, c: centres.get(b) };
+    return { el: g, b, c: centres.get(b) };
   }) : [];
+  placees = null;
   $('faune').replaceChildren(...groupesFaune.map((g) => g.el));
   const especes = [...new Set([...parBiome.keys()].flatMap(fauneDe))].sort((a, b) => nomFaune(a).localeCompare(nomFaune(b), 'fr'));
   $('faune-liste').replaceChildren(...especes.map((id) => {
@@ -467,11 +502,12 @@ function viserMonstre(id) {
   montrerZone(cells.filter((c) => biomes.includes(c.b)).map((c) => c.id), nomFaune(id), biomes.length > 1 ? `la zone de ${nomFaune(id)}` : nomBiome(biomes[0]), true,
     `${biomes.length > 4 ? `${biomes.length} biomes` : biomes.map(nomBiome).join(', ')}${n ? ` · ${n} croisés` : ' · niveaux pas encore vus'}`);
 }
-$('voir-faune').onchange = (e) => {
-  fauneVisible = e.target.checked;
+$('voir-faune').onchange = (e) => montrerFaune(e.target.checked);
+function montrerFaune(oui) {
+  fauneVisible = oui;
   try { localStorage.setItem('carte-moka-faune', fauneVisible ? 'oui' : 'non'); } catch { /* réglage non retenu */ }
-  construireFaune();
-};
+  construireFaune(); majListe();
+}
 
 /* ---------- Ressources par zone ---------- */
 const FREQUENCES = [['common', 'Commun', '#2f9e5b'], ['uncommon', 'Peu commun', '#ffc53d'], ['rare', 'Rare', '#d9480f']];
@@ -711,8 +747,8 @@ function choisirBiome(actif) {
 $('choix-biome').onclick = () => choisirBiome(!modeBiome);
 $('tout-scanner').onclick = () => { if (selection) choisirZone(false); if (modeBiome) choisirBiome(false); if (mobile()) $('filtres').open = false; montrerZone(cells.map((c) => c.id), 'Monde entier', 'Monde entier'); };
 function toutMaj() { majListe(); majReperes(); if (choisie) majFiche(); }
-$('tout').onclick = () => { masquees.clear(); majListe(); majReperes(); };
-$('rien').onclick = () => { LIEUX.forEach((l) => masquees.add(l.code)); catalogue().forEach((r) => masquees.add(r.code)); majListe(); majReperes(); };
+$('tout').onclick = () => { masquees.clear(); montrerFaune(true); majListe(); majReperes(); };
+$('rien').onclick = () => { LIEUX.forEach((l) => masquees.add(l.code)); catalogue().forEach((r) => masquees.add(r.code)); montrerFaune(false); majListe(); majReperes(); };
 
 /* ---------- Fiche d'une cellule ---------- */
 const coord = (c) => `${Math.round(c.c[0])}, ${Math.round(c.c[1])}`;

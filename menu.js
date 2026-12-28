@@ -19,18 +19,30 @@ const groupeDe = (v) => Object.keys(GROUPES).find((g) => GROUPES[g][3].includes(
 const adresse = (v) => (v === 'carte' ? 'index.html' : `equipe.html#${v}`);
 // Dernier sous-onglet ouvert dans chaque entrée, pour y revenir en un clic.
 const DERNIERS = (() => { try { const d = JSON.parse(sessionStorage.getItem('moka-onglets')); return d && typeof d === 'object' ? d : {}; } catch { return {}; } })();
+// Écrans vides sans l'extension. Tant que le jeu n'a jamais été lu ici, ceux qui marchent sans elle passent devant.
+const BESOIN_EXT = new Set(['metiers', 'file', 'base', 'mokas', 'opti', 'sac', 'marche']);
+const jamaisLu = () => { try { return !localStorage.getItem('carte-moka-equipe'); } catch { return true; } };
+const ecransDe = (g) => { const l = GROUPES[g]?.[3] || []; return jamaisLu() ? [...l].sort((a, b) => BESOIN_EXT.has(a) - BESOIN_EXT.has(b)) : l; };
 function marquerMenu(ecran) {
   const g = groupeDe(ecran);
   if (g) { DERNIERS[g] = ecran; try { sessionStorage.setItem('moka-onglets', JSON.stringify(DERNIERS)); } catch { /* simple confort */ } }
   for (const a of document.querySelectorAll('#menu a')) {
     if (a.dataset.groupe === g) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-    const l = GROUPES[a.dataset.groupe][3]; a.href = adresse(l.includes(DERNIERS[a.dataset.groupe]) ? DERNIERS[a.dataset.groupe] : l[0]);
+    const l = ecransDe(a.dataset.groupe), d = DERNIERS[a.dataset.groupe]; a.href = adresse(l.includes(d) && !(jamaisLu() && BESOIN_EXT.has(d)) ? d : l[0]);
   }
   const sous = document.getElementById('sousmenu');
   if (!sous) return;
-  const l = GROUPES[g]?.[3] || [];
+  const l = ecransDe(g), seul = jamaisLu();
   sous.hidden = l.length < 2;
-  sous.replaceChildren(...l.map((v) => { const a = document.createElement('a'); a.href = adresse(v); a.textContent = VUES[v][0]; if (v === ecran) a.setAttribute('aria-current', 'page'); return a; }));
+  const intro = document.createElement('span');
+  intro.textContent = `Dans ${GROUPES[g]?.[0]} :`;
+  sous.replaceChildren(intro, ...l.map((v) => {
+    const a = document.createElement('a');
+    a.href = adresse(v); a.textContent = VUES[v][0];
+    if (seul && BESOIN_EXT.has(v)) { const s = document.createElement('small'); s.textContent = 'avec l’extension'; a.append(s); a.className = 'ext'; }
+    if (v === ecran) a.setAttribute('aria-current', 'page');
+    return a;
+  }));
 }
 (() => {
   const FORMES_MENU = {

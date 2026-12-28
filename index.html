@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carte des récoltes de Moka Online</title>
 <meta name="description" content="Carte interactive des gisements, arbres et plantes à récolter dans Moka Online. Site de fan non officiel.">
-<link rel="stylesheet" href="style.css?v=e349a9e9">
+<link rel="stylesheet" href="style.css?v=60583fbe">
 <link rel="stylesheet" href="menu.css?v=f25c2b10">
 </head>
 <body>
@@ -26,7 +26,6 @@
     <summary>Lieux et ressources <span id="total"></span></summary>
     <div class="tout"><button type="button" id="tout">Tout afficher</button><button type="button" id="rien">Tout masquer</button></div>
     <div id="liste"></div>
-    <div id="sans-gisement" hidden><strong>Où sont les gisements ?</strong><p>Ils changent de place, donc la carte ne les affiche pas pour tout le monde. Avec l’extension, elle repère ceux de chaque map où tu passes et les enregistre dans ton navigateur, rien que pour toi.</p><p><a href="installer.html">Installer l’extension</a>, ou regarde « Ressources par zone » pour savoir où chercher.</p></div>
   </details>
   <div id="arrete" hidden><span></span><button type="button" id="reprendre" class="principal">Reprendre</button><button type="button" id="oublier">Oublier</button></div>
   <fieldset class="zones" hidden>
@@ -46,13 +45,18 @@
   <details id="zones-monstres">
     <summary>Monstres par zone</summary>
     <label class="ligne"><input type="checkbox" id="voir-faune"><span>Afficher sur la carte</span></label>
-    <p class="note">Clique sur un monstre pour voir où le trouver.</p>
+    <p class="note">Clique sur un monstre pour voir où le trouver. La carte montre ceux qui n’existent que dans un biome. Le Mouton Maudit et le Gardien du Pâturage vivent dans tous les autres.</p>
     <ul id="faune-liste"></ul>
   </details>
   <details id="zones-ressources">
     <summary>Ressources par zone</summary>
     <p class="note">Clique sur une ressource pour voir ses biomes. Seuls 12 biomes sur 31 en ont.</p>
     <ul id="flore-liste"></ul>
+  </details>
+  <details id="sans-gisement" hidden>
+    <summary>Où sont les gisements ?</summary>
+    <p>Ils changent de place, donc la carte ne les affiche pas pour tout le monde. Avec l’extension, elle repère ceux de chaque map où tu passes et les enregistre dans ton navigateur, rien que pour toi.</p>
+    <p><a href="installer.html">Installer l’extension</a>, ou regarde « Ressources par zone » pour savoir où chercher.</p>
   </details>
   <details id="monstres">
     <summary>Monstres rares <span id="monstres-n"></span></summary>
@@ -136,14 +140,14 @@
 <script src="data/carte.js?v=b1655062"></script>
 <script src="data/noms.js?v=dab535ca"></script>
 <script src="data/gisements.js?v=f0427170"></script>
-<script src="menu.js?v=023e7c38"></script>
+<script src="menu.js?v=868ff265"></script>
 <script src="equipe-calcul.js?v=79895145"></script>
 <script src="portraits.js?v=3bec081b"></script>
 <script src="sauvegarde.js?v=0f0d4761"></script>
 <script src="data/commun.js?v=f0b40b71"></script>
 <script src="commun-calcul.js?v=55d5e148"></script>
 <script src="commun.js?v=6a6ee7a9"></script>
-<script src="app.js?v=61faaf5e"></script>
+<script src="app.js?v=5d5c5246"></script>
 <script src="carte-mokas.js?v=3b8d7e97"></script>
 </body>
 </html>

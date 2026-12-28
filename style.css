@@ -14,7 +14,7 @@ input:not([type=checkbox]),select,textarea{width:100%;padding:8px 10px;border:1.
 #carte{position:fixed;inset:0;touch-action:none;cursor:grab;outline-offset:-4px}
 #carte.glisse{cursor:grabbing}
 #fond{width:100%;height:100%;display:block}
-#reperes{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#reperes{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
 .repere{border:0;position:absolute;left:0;top:0;padding:0;background:none;pointer-events:auto;width:var(--t);height:var(--t);margin:calc(var(--t)/-2) 0 0 calc(var(--t)/-2)}
 .repere:hover{background:none;z-index:2}
 .repere.possible:not(:hover,.actif){opacity:.6}
@@ -56,11 +56,11 @@ summary{cursor:pointer;font-weight:700;margin-top:14px}
 #legende i.a-faire{margin-left:10px}
 #legende .faite{background:#2f9e5b}
 #legende .a-faire{background:#fff}
-#faune{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+#faune{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .groupe{position:absolute;left:0;top:0;width:max-content;display:flex;gap:1px;padding:2px 5px;border-radius:14px;background:#f7fbfbe6;box-shadow:0 0 0 1px #14303a80;pointer-events:auto;font-size:12px;font-weight:600}
 .groupe{z-index:1}
-.groupe.commun{z-index:0;padding:1px 4px}
-.groupe.commun .portrait{width:17px;height:17px}
+.groupe .portrait{width:22px;height:22px}
+.groupe.petit{padding:1px 3px;gap:0}.groupe.petit .portrait{width:14px;height:14px}
 .groupe:hover{background:#fff;z-index:2}
 .portrait{display:inline-block;width:26px;height:26px;object-fit:contain;flex:none}
 :is(#zones-monstres,#zones-ressources) ul{list-style:none;margin:6px 0 0;padding:0}
@@ -159,5 +159,7 @@ dialog label>*{margin-top:4px;font-weight:400}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}#moi::after{animation:none}}
 .credit a{color:inherit;margin-right:8px}
-#sans-gisement{margin-top:12px;padding:10px 12px;border-radius:8px;background:#e6eff1;font-size:14px}
-#sans-gisement p{margin:4px 0 0}#sans-gisement a{color:inherit;font-weight:700}
+#sans-gisement[hidden]{display:none}
+#sans-gisement p{margin:6px 0 0;font-size:14px}#sans-gisement a{color:inherit;font-weight:700}
+/* Une ombre en haut ou en bas du panneau tant qu'il reste quelque chose à faire défiler. */
+#panneau{background:linear-gradient(var(--papier) 40%,#f7fbfb00) top/100% 46px no-repeat local,linear-gradient(#f7fbfb00,var(--papier) 60%) bottom/100% 60px no-repeat local,linear-gradient(#14303a3d,#14303a00) top/100% 14px no-repeat scroll,linear-gradient(#14303a00,#14303a4d) bottom/100% 22px no-repeat scroll,var(--papier)}
