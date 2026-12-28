@@ -199,6 +199,15 @@ for (const e of aretes.values()) {
   cible.moveTo(e.x1, e.y1);
   cible.lineTo(e.x2, e.y2);
 }
+const contours = new Map();
+function contourBiome(b) { // les bords du biome, sans les cases à l'intérieur
+  if (!contours.has(b)) {
+    const p = new Path2D();
+    for (const e of aretes.values()) if (e.biomes.filter((x) => x === b).length === 1) { p.moveTo(e.x1, e.y1); p.lineTo(e.x2, e.y2); }
+    contours.set(b, p);
+  }
+  return contours.get(b);
+}
 function celluleEn(x, y) {
   return cells.find(({ p }) => {
     let dedans = false;
@@ -216,7 +225,7 @@ let trajet = null, gpsPret = false, moi = null, avancee = null; // renseignés p
 const parIndices = (l) => { const p = new Path2D(); l.forEach((i) => cells[i] && p.addPath(cells[i].path)); return p; };
 let nuances = null; // [[tracé, couleur]] : fréquence d'une ressource par biome
 let zoneVisee = null; // tracé de la zone mise en avant (biome ou rectangle)
-let choisie = null, survolee = null, reperes = [], prevu = false;
+let choisie = null, survolee = null, biomeSurvole = null, reperes = [], prevu = false;
 const masquees = new Set();
 const mobile = () => innerWidth <= 700;
 const zoomMin = () => Math.min(innerWidth / W, innerHeight / H) * 0.8;
@@ -257,6 +266,10 @@ function dessiner() {
     ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fill(avancee.aFaire);
     ctx.fillStyle = 'rgba(47,158,91,.65)'; ctx.fill(avancee.vues);
     ctx.strokeStyle = 'rgba(20,48,58,.45)'; ctx.lineWidth = px; ctx.stroke(avancee.aFaire); ctx.stroke(avancee.vues);
+  }
+  if (biomeSurvole) {
+    ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fill(parBiome.get(biomeSurvole));
+    ctx.strokeStyle = '#ffc53d'; ctx.lineWidth = 1.5 * px; ctx.stroke(contourBiome(biomeSurvole));
   }
   if (survolee) { ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fill(modeBiome ? parBiome.get(survolee.b) : survolee.path); }
   if (choisie) {
@@ -372,7 +385,7 @@ function majListe() {
   // Les monstres se masquent au même endroit que le reste.
   const cocheFaune = el('input', { type: 'checkbox', checked: fauneVisible });
   cocheFaune.onchange = () => montrerFaune(cocheFaune.checked);
-  const patte = symbole({ metier: 'patte', couleur: '#8fd6a4' }), ligneFaune = el('label', { className: 'ligne' }, cocheFaune, patte, el('span', { textContent: 'Monstres de chaque biome' }), el('span', { className: 'n', textContent: new Set(Object.values(window.FAUNE).flat()).size }));
+  const patte = symbole({ metier: 'patte', couleur: '#8fd6a4' }), ligneFaune = el('label', { className: 'ligne' }, cocheFaune, patte, el('span', { textContent: 'Monstres de chaque biome' }), el('span', { className: 'n', textContent: new Set([...parBiome.keys()].flatMap(fauneDe)).size }));
   const cocheFlore = el('input', { type: 'checkbox', checked: floreVisible });
   cocheFlore.onchange = () => montrerFlore(cocheFlore.checked);
   const ligneFlore = el('label', { className: 'ligne' }, cocheFlore, symbole({ metier: 'farmer', couleur: '#7fc7a0' }), el('span', { textContent: 'Ressources de chaque biome' }), el('span', { className: 'n', textContent: new Set(Object.values(window.RESSOURCES_BIOMES).flatMap((x) => Object.values(x).flat())).size }));
@@ -461,13 +474,18 @@ function placerFaune() {
   const t = Math.max(17, Math.min(30, 13 + vue.k * 3)), gene = reperes.map((p) => [p.cell.c[0] + p.dx, p.cell.c[1] + p.dy, t / 2, t / 2, p.lieu ? 12 : 2.5]); // un zaap ou un village compte bien plus qu'un gisement
   for (const g of groupesFaune) {
     g.el.classList.toggle('petit', vue.k < 1.1); // téléphone, vue du monde
+    if (vue.k < 1.1 && g.seul) { g.c = centres.get(g.b); continue; } // couple commun : caché en CSS jusqu'au zoom
     const l = (g.el.offsetWidth || 90) / 2 + 3, h = (g.el.offsetHeight || 30) / 2 + 3, centre = centres.get(g.b);
     let mieux = null;
     // La bulle peut déborder d'une demi-largeur de son biome, un peu moins volontiers, quand tout y est déjà pris.
     for (const { c: o } of parCase.get(g.b) || []) for (const [ex, ey] of [[0, 0], [l, 0], [-l, 0], [0, h], [0, -h]]) {
       const c = [o[0] + ex / vue.k, o[1] + ey / vue.k];
       let note = Math.hypot(c[0] - centre[0], c[1] - centre[1]) * vue.k * 0.05 + (ex || ey ? 3 : 0);
+      if (mieux && note >= mieux.note) continue; // déjà trop loin : inutile de compter ce qu'elle cacherait
       for (const [x, y, a, b, poids] of gene) if (Math.abs(x - c[0]) * vue.k < l + a && Math.abs(y - c[1]) * vue.k < h + b) note += poids;
+      if (mieux && note >= mieux.note) continue;
+      // Déborder sur la mer passe encore ; sur un autre biome, la bulle semblerait parler de lui.
+      for (const fx of [-1, -0.5, 0, 0.5, 1]) for (const fy of [-1, 0, 1]) { const b = biomeEn(c[0] + fx * l / vue.k, c[1] + fy * h / vue.k); if (b !== g.b) note += b ? 1.6 : 0.4; }
       if (!mieux || note < mieux.note) mieux = { note, c };
     }
     g.c = mieux?.c || centre;
@@ -475,28 +493,45 @@ function placerFaune() {
   }
 }
 const parCase = new Map(), rayons = new Map();
+// Biome sous un point : le monde est peint une fois, une teinte par biome, puis relu pixel par pixel. Bien plus rapide que de tester chaque case.
+let teintes = null;
+function biomeEn(x, y) {
+  if (!teintes) {
+    const noms = [...parBiome.keys()], c = el('canvas', { width: W, height: H }).getContext('2d', { willReadFrequently: true });
+    noms.forEach((b, i) => { c.fillStyle = `rgb(${(i + 1) * 7},0,0)`; c.fill(parBiome.get(b)); });
+    teintes = { noms, px: c.getImageData(0, 0, W, H).data };
+  }
+  x = Math.round(x); y = Math.round(y);
+  if (x < 0 || y < 0 || x >= W || y >= H) return null;
+  const i = (y * W + x) * 4;
+  return teintes.px[i + 3] < 128 ? null : teintes.noms[Math.round(teintes.px[i] / 7) - 1];
+}
 function ilot(c) {
   if (!rayons.has(c.b)) { const o = centreBiome(c.b), d = cells.filter((x) => x.b === c.b).map((x) => Math.hypot(x.c[0] - o[0], x.c[1] - o[1])).sort((a, b) => a - b); rayons.set(c.b, { o, max: d[Math.floor(d.length * 0.8)] }); }
   const { o, max } = rayons.get(c.b);
   return Math.hypot(c.c[0] - o[0], c.c[1] - o[1]) > max;
 }
 // Les îlots loin du reste de leur biome ne comptent pas : une bulle y semblerait parler d'autre chose.
-for (const c of cells) if ((window.FAUNE[c.b] || window.RESSOURCES_BIOMES[c.b]) && !ilot(c)) (parCase.get(c.b) || parCase.set(c.b, []).get(c.b)).push(c);
+for (const c of cells) if (!ilot(c)) (parCase.get(c.b) || parCase.set(c.b, []).get(c.b)).push(c);
 function construireFaune() {
   $('voir-faune').checked = fauneVisible;
   $('faune').hidden = !fauneVisible && !floreVisible;
-  // Seulement les biomes qui ont leurs propres monstres : le couple commun, le même partout ailleurs, n'apprend rien et cachait les zaaps.
-  groupesFaune = [...parBiome.keys()].filter((b) => (fauneVisible && window.FAUNE[b]) || (floreVisible && window.RESSOURCES_BIOMES[b])).map((b) => {
+  // Un biome sans monstres à lui montre le couple commun. Les plus petits biomes se placent d'abord : ils ont le moins de choix.
+  groupesFaune = [...parBiome.keys()].filter((b) => fauneVisible || (floreVisible && window.RESSOURCES_BIOMES[b])).sort((a, b) => parCase.get(a).length - parCase.get(b).length).map((b) => {
     if (!centres.has(b)) centres.set(b, centreBiome(b));
     const ids = fauneDe(b), noms = ids.map((id) => [nomFaune(id), niveauxDe(id, [b])].filter(Boolean).join(' '));
-    const pousse = floreVisible ? FREQUENCES.flatMap(([f, titre]) => (window.RESSOURCES_BIOMES[b]?.[f] || []).map((code) => [code, titre])) : [], betes = fauneVisible && window.FAUNE[b];
+    const pousse = floreVisible ? FREQUENCES.flatMap(([f, titre]) => (window.RESSOURCES_BIOMES[b]?.[f] || []).map((code) => [code, titre])) : [], betes = fauneVisible, commun = betes && !window.FAUNE[b], seul = commun && !pousse.length;
     const dit = [betes && noms.join(', '), pousse.length && pousse.map(([code, titre]) => `${nomRessource(code)}${titre === 'Rare' ? ' (rare)' : ''}`).join(', ')].filter(Boolean).join('. ');
-    const g = el('button', { type: 'button', className: 'groupe', title: `${nomBiome(b)} : ${dit}` }, ...(betes ? [el('span', {}, ...ids.map((id) => portrait(id) || nomFaune(id)))] : []), ...(pousse.length ? [el('span', { className: 'pousses' }, ...pousse.map(([code]) => symbole(ressource({ resource: code }))))] : []));
+    const g = el('button', { type: 'button', className: `groupe${seul ? ' seul' : ''}`, title: `${nomBiome(b)} : ${dit}` }, ...(betes ? [el('span', { className: commun ? 'commun' : '' }, ...ids.map((id) => portrait(id) || nomFaune(id)))] : []), ...(pousse.length ? [el('span', { className: 'pousses' }, ...pousse.map(([code]) => symbole(ressource({ resource: code }))))] : []));
     g.setAttribute('aria-label', g.title);
+    g.style.setProperty('--biome', (window.BIOMES[b] || ['', '#bbbbbb'])[1]);
     g.onclick = () => viserBiome(b);
-    return { el: g, b, c: centres.get(b) };
+    // Passer sur une bulle allume son biome.
+    g.onpointerenter = () => { biomeSurvole = b; demander(); };
+    g.onpointerleave = () => { biomeSurvole = null; demander(); };
+    return { el: g, b, seul, c: centres.get(b) };
   });
-  placees = null;
+  placees = biomeSurvole = null;
   $('faune').replaceChildren(...groupesFaune.map((g) => g.el));
   const especes = [...new Set([...parBiome.keys()].flatMap(fauneDe))].sort((a, b) => nomFaune(a).localeCompare(nomFaune(b), 'fr'));
   $('faune-liste').replaceChildren(...especes.map((id) => {
