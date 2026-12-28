@@ -19,3 +19,4 @@
 .recette.inconnue{background:none;border:2px dashed var(--bord);padding:12px}
 .recette.inconnue .combien{font-size:13px;color:var(--doux)}
 @media(max-width:480px){#a-liste{grid-template-columns:1fr}}
+.recette a{color:inherit}

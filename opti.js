@@ -157,7 +157,7 @@
     contactO = true;
     if (e.data.opti) recevoir(e.data.opti, true); else if (!d) afficherOpti();
   });
-  window.OptiDonnees = { lire: () => d, choisir: (id) => { choisi = id; afficherOpti(); }, conseils: () => (d ? equipe.map((m) => ({ id: m.id, nom: m.nom, objets: aFaire(m), points: m.points })) : []), demander, etatRecettes: () => ateliers };
+  window.OptiDonnees = { lire: () => d, pourBuilds: () => (window.Commun ? window.Commun.opti(d) : d), choisir: (id) => { choisi = id; afficherOpti(); }, conseils: () => (d ? equipe.map((m) => ({ id: m.id, nom: m.nom, objets: aFaire(m), points: m.points })) : []), demander, etatRecettes: () => ateliers };
   $('o-actualiser').onclick = () => { demander(true); annoncer(d && Date.now() - d.le < MIN ? 'Déjà à jour. Les conseils sont relus au plus une fois par minute.' : 'Lecture demandée au jeu, quelques secondes.'); };
   addEventListener('hashchange', () => { demander(); if (location.hash === '#opti' && d) { lireAteliers(); afficherOpti(); } });
   document.addEventListener('visibilitychange', () => demander());

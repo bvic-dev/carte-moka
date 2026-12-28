@@ -6,3 +6,5 @@
 
 .feuille ul,.feuille p{max-width:70ch}
 .feuille code{background:var(--carte);border-radius:6px;padding:2px 6px;white-space:nowrap}
+.manques{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;max-width:none!important}
+.manques li{padding:6px 12px;border-radius:8px;background:var(--carte);font-size:15px}

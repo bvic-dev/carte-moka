@@ -8,7 +8,12 @@
   try { const g = JSON.parse(localStorage.getItem(CLE_U)); if (Array.isArray(g?.builds)) { builds = g.builds.filter((b) => b && typeof b.id === 'string' && (typeof b.moka === 'string' || b.perso?.base)); actif = g.actif; } } catch { /* aucun build gardé */ }
   const garder = () => { try { localStorage.setItem(CLE_U, JSON.stringify({ builds, actif })); } catch { annoncer('Build non enregistré : le stockage du navigateur est plein.'); } };
 
-  const courant = () => builds.find((b) => b.id === actif) || builds[0] || null;
+  // Sans Moka lu, seuls les persos créés de zéro ou reçus peuvent être calculés ; les autres restent gardés.
+  const montrables = () => builds.filter((b) => b.perso || d.equipe.length);
+  const courant = () => montrables().find((b) => b.id === actif) || montrables()[0] || (d.equipe.length ? null : provisoire);
+  // Sans Moka ni build : un perso de départ, enregistré seulement si on y touche.
+  const depart = () => ({ base: Object.fromEntries(O.STATS.map((s, i) => [s, i < 4 ? 38 : 37])) });
+  const provisoire = { id: 'provisoire', nom: 'Perso 1', perso: depart(), niveau: 20, points: {}, pieces: Array(7).fill(null), runes: [], tirage: 'moyen' };
   // Un personnage créé de zéro commence au niveau 1, sans rien. Un build reçu garde le niveau et les stats de base du Moka d'origine.
   const mokaDe = (b) => (b.perso ? { id: 'perso', perso: true, nom: b.nom, niv: b.perso.niv || 1, points: b.perso.points || 0, runes: [], base: O.somme(b.perso.base, {}) } : d.equipe.find((m) => m.id === b.moka) || d.equipe[0]);
   // Une place garde « uid:… » pour un objet possédé (vrai tirage), l'identifiant d'une fiche du jeu, ou { id, stats } pour l'objet exact d'un build reçu.
@@ -16,8 +21,8 @@
   const recu = (r) => { const f = d.fiches.find((x) => x.id === r.id); return f && { ...f, stats: r.stats, recu: true }; };
   const trouver = (r) => (r && typeof r === 'object' ? recu(r) : typeof r !== 'string' ? null : r.startsWith('uid:') ? d.sac.find((o) => o.uid === r.slice(4)) : d.fiches.find((f) => f.id === r)) || null;
   const piecesDe = (b) => O.PLACES.map((_, i) => trouver(b.pieces?.[i]));
-  const runesConnues = () => new Map([...d.atelier, ...d.libres, ...d.equipe.flatMap((m) => m.runes)].map((r) => [r.id, r]));
-  const changer = (x) => { const b = courant(); Object.assign(b, x, { conseil: false }); fermer(); /* modifié : il est à toi, un nouveau conseil ne l'écrase plus */ garder(); afficherBuilds(); };
+  const runesConnues = () => new Map([...(d.toutesRunes || []), ...d.atelier, ...d.libres, ...d.equipe.flatMap((m) => m.runes)].map((r) => [r.id, r]));
+  const changer = (x) => { const b = courant(); if (b === provisoire && !builds.includes(b)) { b.id = crypto.randomUUID(); builds.push(b); actif = b.id; } Object.assign(b, x, { conseil: false }); fermer(); /* modifié : il est à toi, un nouveau conseil ne l'écrase plus */ garder(); afficherBuilds(); };
   function porte(m) { const reste = d.sac.filter((o) => o.moka === m.id); return O.PLACES.map((t) => { const i = reste.findIndex((o) => o.type === t); return i < 0 ? null : ref(reste.splice(i, 1)[0]); }); }
   function nouveau(m, copie) {
     const b = copie ? { ...structuredClone(copie), nom: `${copie.nom} (copie)`, conseil: false } : { nom: `Build de ${m.nom}`, moka: m.id, niveau: m.niv, points: {}, pieces: porte(m), runes: m.runes.map((r) => r.id), tirage: 'moyen' };
@@ -27,7 +32,7 @@
   function nomLibre(nom) { let n = nom; for (let i = 2; builds.some((b) => b.nom === n); i++) n = `${nom} ${i}`; return n; }
   function ajouter(b) { b.nom = nomLibre(b.nom); b.id = crypto.randomUUID(); builds.push(b); actif = b.id; garder(); afficherBuilds(); }
   // Départ équilibré, au total observé chez les Mokas beta.
-  const creer = () => ajouter({ nom: `Perso ${builds.filter((b) => b.perso).length + 1}`, perso: { base: Object.fromEntries(O.STATS.map((s, i) => [s, i < 4 ? 38 : 37])) }, niveau: 20, points: {}, pieces: Array(7).fill(null), runes: [], tirage: 'moyen' });
+  const creer = () => ajouter({ nom: `Perso ${builds.filter((b) => b.perso).length + 1}`, perso: depart(), niveau: 20, points: {}, pieces: Array(7).fill(null), runes: [], tirage: 'moyen' });
   const texteStats = (s) => O.STATS.filter((k) => s[k]).map((k) => `${stat(k)} ${s[k]}`).join(', ');
   const signe = (n) => (n > 0 ? `+${n}` : S(n));
 
@@ -50,7 +55,7 @@
     return [h('div', { class: 'u-reglages' }, champ('Nom', h('input', { type: 'text', value: b.nom, maxlength: 40, 'data-f': 'build:nom', onchange: (e) => changer({ nom: e.target.value.trim() || `Build de ${m.nom}` }) })), m.perso ? '' : champ('Moka', selMoka),
       champ('Niveau simulé', h('input', { type: 'number', min: m.niv, max: 100, value: t.niveau, 'data-f': 'build:niveau', onchange: (e) => changer({ niveau: Math.max(m.niv, Math.min(100, Math.trunc(Number(e.target.value)) || m.niv)) }) })), champ('Tirage des objets non possédés', selTirage)),
     h('div', { class: 'barre-outils' }, h('button', { type: 'button', 'data-f': 'build:copie', onclick: () => nouveau(m, b) }, 'Dupliquer'), h('button', { type: 'button', 'data-f': 'build:partager', onclick: partager }, 'Partager'), h('button', { type: 'button', 'data-f': 'build:zero', onclick: () => changer({ niveau: m.niv, points: {}, pieces: porte(m), runes: m.runes.map((r) => r.id) }) }, m.perso ? 'Tout vider' : 'Repartir du vrai Moka'),
-      builds.length > 1 ? h('button', { type: 'button', class: 'btn d', 'data-f': 'build:suppr', onclick: () => { const i = builds.indexOf(b); builds.splice(i, 1); actif = builds[Math.max(0, i - 1)].id; garder(); afficherBuilds(); annoncer(`Build supprimé : ${b.nom}.`, () => { builds.splice(i, 0, b); actif = b.id; garder(); afficherBuilds(); }); } }, 'Supprimer') : ''),
+      builds.length > 1 && builds.includes(b) ? h('button', { type: 'button', class: 'btn d', 'data-f': 'build:suppr', onclick: () => { const i = builds.indexOf(b); builds.splice(i, 1); actif = builds[Math.max(0, i - 1)].id; garder(); afficherBuilds(); annoncer(`Build supprimé : ${b.nom}.`, () => { builds.splice(i, 0, b); actif = b.id; garder(); afficherBuilds(); }); } }, 'Supprimer') : ''),
     m.perso ? h('fieldset', { class: 'u-depart' }, h('legend', {}, m.niv > 1 ? `Stats de base du Moka d’origine, au niveau ${m.niv}` : 'Stats de départ, au niveau 1'), O.STATS.map((s) => champ(stat(s), h('input', { type: 'number', min: 0, max: m.niv > 1 ? 1000 : 150, value: m.base[s], 'data-f': `build:depart:${s}`, onchange: (e) => changer({ perso: { ...b.perso, base: { ...m.base, [s]: Math.max(0, Math.min(m.niv > 1 ? 1000 : 150, Math.trunc(Number(e.target.value)) || 0)) } } }) }))),
       m.niv > 1 ? '' : h('p', { class: `note ${depart > 300 ? 'trop' : ''}` }, `Total ${depart}. Repères : 280 pour un delta, 300 pour un beta.${depart > 300 ? ' Au-dessus, ce serait un Moka plus fort que ceux qu’on connaît.' : ''}`)) : '',
     h('div', { class: 'u-grille' },
@@ -103,6 +108,7 @@
   /* ---------- Tableau ---------- */
   function etatObjet(f, recettes) {
     const n = d.sac.filter((o) => o.id === f.id).length, r = recettes?.find((x) => x.genre === 'equipement' && x.id === f.id);
+    if (d.sans) return ['', 0];
     return n ? [`Tu en as ${n}`, 3] : r?.nb > 0 ? ['Fabricable', 2] : r ? ['Recette connue', 1] : ['À apprendre', 0];
   }
   function afficherTable() {
@@ -121,14 +127,15 @@
     ecrire($('u-note'), `${lignes.length} objet${lignes.length > 1 ? 's' : ''}. ${quoi === 'sac' ? 'Stats exactes de tes objets.' : '« 6 à 10 » : la stat est tirée au hasard entre les deux. Le tri compare les milieux.'} En pâle : au-dessus du niveau simulé.`);
   }
   function afficherBuilds() {
-    d = window.OptiDonnees?.lire() || null;
-    const pret = d && d.equipe.length && d.fiches.length;
+    d = window.OptiDonnees?.pourBuilds() || null;
+    const pret = d && d.fiches.length;
     document.querySelector('[aria-labelledby=t-table]').hidden = !pret;
     if (!pret) { ecrire($('u-resume'), d?.equipe.length ? 'Tes Mokas sont lus, mais pas la liste des équipements. Mets l’extension à jour, puis recharge le jeu.' : ATTENTE_JEU); $('u-builds').replaceChildren(); $('u-atelier').replaceChildren(); return; }
-    if (!builds.length) { nouveau(plusHaut()); return; }
-    actif = courant().id;
+    if (!montrables().length && d.equipe.length) { nouveau(plusHaut()); return; }
+    if (d.equipe.length) actif = courant().id;
+    for (const x of document.querySelectorAll('[data-u-quoi=sac]')) x.hidden = !d.sac.length;
     ecrire($('u-resume'), 'Simulation : rien ne change dans le jeu. Tes builds sont gardés dans ce navigateur.');
-    refaire($('u-builds'), [...builds.map((b) => h('button', { type: 'button', 'aria-pressed': b.id === actif ? 'true' : 'false', 'data-f': `builds:${b.id}`, onclick: () => { actif = b.id; garder(); afficherBuilds(); } }, b.nom)), h('button', { type: 'button', 'data-f': 'builds:nouveau', onclick: () => { const m = mokaDe(courant()); nouveau(m.perso ? plusHaut() : m); } }, '+ Importer un Moka'), h('button', { type: 'button', 'data-f': 'builds:zero', onclick: creer }, '+ Créer de zéro'), h('button', { type: 'button', 'data-f': 'builds:coller', onclick: coller }, '+ Coller un build')]);
+    refaire($('u-builds'), [...(montrables().length ? montrables() : [courant()]).map((b) => h('button', { type: 'button', 'aria-pressed': b.id === courant().id ? 'true' : 'false', 'data-f': `builds:${b.id}`, onclick: () => { actif = b.id; garder(); afficherBuilds(); } }, b.nom)), !d.equipe.length ? '' : h('button', { type: 'button', 'data-f': 'builds:nouveau', onclick: () => { const m = mokaDe(courant()); nouveau(m.perso ? plusHaut() : m); } }, '+ Importer un Moka'), h('button', { type: 'button', 'data-f': 'builds:zero', onclick: creer }, '+ Créer de zéro'), h('button', { type: 'button', 'data-f': 'builds:coller', onclick: coller }, '+ Coller un build')]);
     if (partageDe !== actif) { fermer(); partageDe = actif; } // le message affiché est celui d'un autre build
     refaire($('u-atelier'), simulateur());
     afficherTable();
@@ -136,7 +143,7 @@
   const plusHaut = () => [...d.equipe].sort((x, y) => y.niv - x.niv)[0];
   // Appelé par Opti : un seul build de conseil par Moka, remplacé à chaque essai pour ne pas encombrer la liste.
   window.Builds = { tester(x) {
-    d = window.OptiDonnees.lire();
+    d = window.OptiDonnees.pourBuilds();
     const m = d.equipe.find((v) => v.id === x.moka);
     if (!m) return;
     builds = builds.filter((b) => !(b.conseil && b.moka === x.moka));

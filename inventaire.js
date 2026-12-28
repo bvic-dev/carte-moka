@@ -7,7 +7,7 @@
   const MONNAIES = { hornmark: 'Marque-Corne', cubit: 'Cubit', obol: 'Obole', eyemark: 'Marque-Œil', rootseed: 'Graine-Racine' }, RARETES = { uncommon: 'Peu commun', rare: 'Rare', epic: 'Épique', legendary: 'Légendaire' };
   const ETATS = { active: 'En vente', ordered: 'Vendue', cancelled: 'Annulée', expired: 'Expirée' };
   const PARTIES_I = { ressources: 'les ressources', plats: 'les plats', sceaux: 'les sceaux', monnaies: 'les monnaies', ventes: 'tes offres', marche: 'le marché', caravanes: 'tes caravanes' };
-  const ouverts = new Set(['fabriquer', 'marche', 'recolte']), entiers = new Set();
+  const fermes = new Set(), ouverts = new Set(['fabriquer', 'marche', 'recolte']), entiers = new Set();
   let choisi = null, inv = null, genre = GENRES.some(([g]) => g === sessionStorage.getItem('moka-genre')) ? sessionStorage.getItem('moka-genre') : 'tous', demande = 0, demandeB = 0, contactI = false, collection = {}, objectifs = [], tout = null;
   const lireLocal = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   const ecrireLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { annoncer('Réglage non enregistré : le stockage du navigateur est plein.'); } };
@@ -16,15 +16,16 @@
   const b0 = lireLocal(CLE_B); if (Array.isArray(b0)) objectifs = b0.filter((x) => typeof x === 'string');
 
   function preparer() {
-    const ateliers = lireLocal('carte-moka-ateliers'), bestiaire = lireLocal('carte-moka-bestiaire'), opti = window.OptiDonnees?.lire() || null;
-    const gisements = {}, biomes = {};
-    try { for (const g of lireSavoir()?.gisements || []) gisements[g.res] = (gisements[g.res] || 0) + 1; } catch { /* carte illisible : pas de gisement annoncé */ }
+    // Preuves de ce que j'ai eu : mes lectures seulement. Façons de l'obtenir : tout le savoir commun.
+    const mesAteliers = lireLocal('carte-moka-ateliers'), monLivre = lireLocal('carte-moka-bestiaire'), livreLu = Array.isArray(monLivre?.pages) ? { stocks: {}, usages: {}, ...monLivre } : null;
+    const ateliers = window.Commun ? window.Commun.ateliers(Array.isArray(mesAteliers?.recettes) ? mesAteliers : null) : mesAteliers, bestiaire = window.Commun ? window.Commun.bestiaire(livreLu) : monLivre, opti = window.OptiDonnees?.lire() || null;
+    const gisements = window.Commun?.gisements() || {}, biomes = {};
     for (const [b, v] of Object.entries(window.RESSOURCES_BIOMES || {})) for (const r of new Set(Object.values(v).flat())) (biomes[r] ||= []).push(b);
     const objets = I.rassembler({ inv, ateliers, opti, catalogue: window.CATALOGUE_RESSOURCES, runes: window.CATALOGUE_RUNES });
     let neuf = false;
-    for (const k of I.preuves(objets, inv, bestiaire)) if (!Object.hasOwn(collection, k)) { collection[k] = [Date.now(), 'vu']; neuf = true; }
+    for (const k of I.preuves(objets, inv, monLivre)) if (!Object.hasOwn(collection, k)) { collection[k] = [Date.now(), 'vu']; neuf = true; }
     if (neuf) ecrireLocal(CLE_C, collection);
-    tout = { objets, contexte: { ateliers, inv, bestiaire, gisements, biomes }, complet: !!(inv?.ressources && opti && ateliers) };
+    tout = { objets, contexte: { ateliers, inv, bestiaire, gisements, biomes }, complet: !!(inv?.ressources && opti && mesAteliers), sans: !inv && !opti };
     dispatchEvent(new Event('inventaire-maj'));
   }
   const eu = (o) => Object.hasOwn(collection, o.cle);
@@ -40,18 +41,20 @@
   function direPiste(p) {
     if (p.quoi === 'fabriquer') return `Tu as de quoi en faire ${p.nb}`;
     if (p.quoi === 'marche') return `Au marché : ${p.prix.n} ${nomMonnaie(p.prix.code)}, tu en as ${p.prix.a}${p.trajet ? `, trajet d’environ ${minutes(p.trajet * 1000)}` : ''}`;
+    if (p.quoi === 'manque' && tout.sans) return `${p.fonderie ? 'À la fonderie' : 'À fabriquer'} avec ${enumerer(p.manques.map(([r, , n]) => `${n} ${nomObjet({ id: r })}`))}`;
+    if (p.quoi === 'manque' && p.pasApprise) return `Recette pas encore apprise, connue du site${p.manques.length ? `. Il manque ${enumerer(p.manques.map(([r, n]) => `${n} ${nomObjet({ id: r })}`))}` : ''}`;
     if (p.quoi === 'manque') return p.verrou && !p.manques.length ? 'Demande un niveau de fonderie plus haut' : `${p.fonderie ? 'Fonderie : il' : 'Il'} manque ${enumerer(p.manques.map(([r, n]) => `${n} ${nomObjet({ id: r })}`))}${p.verrou ? ', et un niveau de fonderie plus haut' : ''}`;
     if (p.quoi === 'recolte') return `${p.nb} gisement${p.nb > 1 ? 's' : ''} connu${p.nb > 1 ? 's' : ''} sur ta carte`;
-    if (p.quoi === 'chercher') return `Gisement à découvrir : ${biomesDe(p.biomes)}`;
+    if (p.quoi === 'chercher') return `${tout.sans ? 'À récolter' : 'Gisement à découvrir'} : ${biomesDe(p.biomes)}`;
     if (p.quoi === 'combat') return `Sans doute sur ${enumerer(p.monstres.map(nomMonstre))}${p.monstres.length > 1 ? ', qui ont' : ', qui a'} encore du butin caché`;
     if (p.quoi === 'butin') return `Déjà trouvé sur ${enumerer(p.monstres.map(nomMonstre))}`;
     return p.quoi === 'apprendre' ? 'Recette pas encore apprise' : p.rune ? 'Ne se fabrique pas à l’atelier. Peut-être un butin de monstre : le jeu ne le dit pas' : 'Le jeu ne dit pas où le trouver';
   }
   function viser(o) { const i = objectifs.indexOf(o.cle); if (i < 0) objectifs.push(o.cle); else objectifs.splice(i, 1); ecrireLocal(CLE_B, objectifs); annoncer(`${nomObjet(o)} ${i < 0 ? 'ajouté à' : 'retiré de'} tes objectifs.`); dessiner(); }
   function marquer(o) { if (eu(o)) delete collection[o.cle]; else collection[o.cle] = [Date.now(), 'main']; ecrireLocal(CLE_C, collection); annoncer(eu(o) ? `${nomObjet(o)} : noté comme déjà eu.` : `${nomObjet(o)} : remis dans ce qui te manque.`); dessiner(); }
-  const enBref = (o) => { const p = !o.nb && !eu(o) && I.pistes(o, tout.contexte)[0]; return !p ? '' : p.quoi === 'fabriquer' ? `×${p.nb} possible${p.nb > 1 ? 's' : ''}` : p.quoi === 'manque' && p.manques.length ? `manque ${p.manques.reduce((t, [, n]) => t + n, 0)}` : ''; };
+  const enBref = (o) => { const p = !tout.sans && !o.nb && !eu(o) && I.pistes(o, tout.contexte)[0]; return !p ? '' : p.quoi === 'fabriquer' ? `×${p.nb} possible${p.nb > 1 ? 's' : ''}` : p.quoi === 'manque' && p.manques.length ? `manque ${p.manques.reduce((t, [, n]) => t + n, 0)}` : ''; };
   // Une case : image, nom, quantité. Le détail s'ouvre à côté.
-  const caseObjet = (o) => { const nom = nomObjet(o), vise = objectifs.includes(o.cle), fait = vise && eu(o), bref = enBref(o); return h('li', {}, h('button', { type: 'button', class: `${o.nb ? '' : 'absent'} ${fait ? 'vise fait' : vise ? 'vise' : ''}`, 'aria-pressed': choisi === o.cle ? 'true' : 'false', 'aria-label': `${nom}${o.nb ? `, ${o.nb} dans ton sac` : ''}${bref ? `, ${bref}` : ''}${fait ? ', objectif trouvé' : vise ? ', dans tes objectifs' : ''}`, 'data-f': `case:${o.cle}`, onclick: () => ouvrir(o.cle) }, imageDe(o), h('span', {}, nom, bref && h('small', {}, bref)), o.nb > 0 && h('b', { class: 'nb' }, S(o.nb)))); };
+  const caseObjet = (o) => { const nom = nomObjet(o), vise = objectifs.includes(o.cle), fait = vise && eu(o), bref = enBref(o); return h('li', {}, h('button', { type: 'button', class: `${o.nb || tout.sans ? '' : 'absent'} ${fait ? 'vise fait' : vise ? 'vise' : ''}`, 'aria-pressed': choisi === o.cle ? 'true' : 'false', 'aria-label': `${nom}${o.nb ? `, ${o.nb} dans ton sac` : ''}${bref ? `, ${bref}` : ''}${fait ? ', objectif trouvé' : vise ? ', dans tes objectifs' : ''}`, 'data-f': `case:${o.cle}`, onclick: () => ouvrir(o.cle) }, imageDe(o), h('span', {}, nom, bref && h('small', {}, bref)), o.nb > 0 && h('b', { class: 'nb' }, S(o.nb)))); };
   const vueI = () => (['#trouver', '#marche'].includes(location.hash) ? location.hash.slice(1) : 'sac');
   function ouvrir(cle) { choisi = cle; dessiner(); $('i-volet').querySelector('h2')?.focus({ preventScroll: true }); }
   function fermer() { const c = choisi; choisi = null; dessiner(); [...document.querySelectorAll('#i-corps [data-f]')].find((e) => e.dataset.f === `case:${c}`)?.focus(); }
@@ -70,14 +73,14 @@
     if (!o) { if (v.open) v.close(); return; }
     const nom = nomObjet(o), l = I.pistes(o, tout.contexte), vise = objectifs.includes(o.cle), usages = (tout.contexte.ateliers?.recettes || []).filter((r) => Array.isArray(r.cout) && r.cout.some(([x]) => x === o.id));
     const go = l.map((p) => lien(o, p)).find(Boolean), k = o.genre === 'ressource' && (tout.contexte.gisements[o.id] || tout.contexte.biomes[o.id]) ? prep.mokas.map((m) => [m, window.Prerequis?.manques(m, o.id)]) : null, peuvent = k?.filter(([, x]) => x && !x.length);
-    refaire(v, [h('button', { type: 'button', class: 'btn d fermer', 'data-f': 'volet:fermer', onclick: fermer }, 'Fermer'), h('div', { class: `grande ${o.nb ? '' : 'absent'}` }, imageDe(o)), h('h2', { tabindex: '-1', 'data-f': 'volet:titre' }, nom), h('p', { class: 'sous-texte' }, resume(o)), o.effet ? h('p', {}, o.effet) : '',
+    refaire(v, [h('button', { type: 'button', class: 'btn d fermer', 'data-f': 'volet:fermer', onclick: fermer }, 'Fermer'), h('div', { class: `grande ${o.nb || tout.sans ? '' : 'absent'}` }, imageDe(o)), h('h2', { tabindex: '-1', 'data-f': 'volet:titre' }, nom), h('p', { class: 'sous-texte' }, resume(o)), o.effet ? h('p', {}, o.effet) : '',
       (o.stats || []).length ? h('p', {}, o.stats.map(([s, a, b]) => `${stat(s)} ${a} à ${b}`).join(', ')) : '',
-      h('p', { class: 'etat-objet' }, o.nb ? `Tu en as ${o.nb}.` : eu(o) ? 'Tu en as déjà eu, tu n’en as plus.' : 'Tu n’en as jamais eu.'),
+      tout.sans ? '' : h('p', { class: 'etat-objet' }, o.nb ? `Tu en as ${o.nb}.` : eu(o) ? 'Tu en as déjà eu, tu n’en as plus.' : 'Tu n’en as jamais eu.'),
       h('h3', {}, 'Comment en avoir'), h('ul', {}, l.map((p) => h('li', {}, `${direPiste(p)}.`)), k?.some(([, x]) => x) ? h('li', {}, !peuvent.length ? 'D’après nos relevés, aucun de tes Mokas ne remplit les conditions.' : peuvent.length === k.length ? 'Tous tes Mokas peuvent le récolter.' : `Peuvent le récolter : ${enumerer(peuvent.map(([m]) => m.nom))}.`) : ''),
       usages.length ? h('h3', {}, 'À quoi ça sert') : '', usages.length ? h('p', {}, `${usages.slice(0, 4).map((r) => nomObjet(r)).join(', ')}${usages.length > 4 ? ` et ${usages.length - 4} autres recettes` : ''}.`) : '',
       h('div', { class: 'gestes' }, go ? h('a', { class: 'btn p', href: go[1], 'data-f': 'volet:aller', onclick: go[2] ? (e) => { e.preventDefault(); go[2](); } : null }, go[0]) : '',
         h('button', { type: 'button', class: 'btn', 'aria-pressed': vise ? 'true' : 'false', 'data-f': 'volet:viser', onclick: () => viser(o) }, vise ? 'Dans tes objectifs' : 'Viser cet objet'),
-        o.nb ? '' : !eu(o) ? h('button', { type: 'button', class: 'btn d', 'data-f': 'volet:eu', onclick: () => marquer(o) }, 'J’en ai déjà eu') : collection[o.cle][1] === 'main' ? h('button', { type: 'button', class: 'btn d', 'data-f': 'volet:eu', onclick: () => marquer(o) }, 'Finalement, jamais eu') : '')]);
+        o.nb || tout.sans ? '' : !eu(o) ? h('button', { type: 'button', class: 'btn d', 'data-f': 'volet:eu', onclick: () => marquer(o) }, 'J’en ai déjà eu') : collection[o.cle][1] === 'main' ? h('button', { type: 'button', class: 'btn d', 'data-f': 'volet:eu', onclick: () => marquer(o) }, 'Finalement, jamais eu') : '')]);
     if (!v.open) { if (matchMedia('(max-width:1000px)').matches) v.showModal(); else v.show(); }
   }
   const garde = (o) => { const q = sansAccent($('i-q').value.trim()); return (genre === 'tous' || o.genre === genre) && (!q || [nomObjet(o), resume(o), ...(o.stats || []).map(([s]) => stat(s))].some((x) => sansAccent(x).includes(q))); };
@@ -111,8 +114,8 @@
     const x = Object.entries(GROUPES_I).flatMap(([q, titre]) => {
       const l = tous.filter((v) => v.l[0].quoi === q).map((v) => v.o), entier = entiers.has(q) || cherche || l.length <= 14;
       if (!l.length) return [];
-      const d = h('details', { class: 'groupe', open: ouverts.has(q) || cherche ? '' : null }, h('summary', { 'data-f': `groupe:${q}` }, titre, h('span', {}, S(l.length))), grille(entier ? l : l.slice(0, 12)), entier ? '' : h('button', { type: 'button', class: 'btn d', 'data-f': `entier:${q}`, onclick: () => { entiers.add(q); dessiner(); } }, `Voir les ${l.length}`));
-      d.addEventListener('toggle', () => { if (cherche) return; if (d.open) ouverts.add(q); else ouverts.delete(q); });
+      const d = h('details', { class: 'groupe', open: ouverts.has(q) || cherche || (tout.sans && q === 'chercher' && !fermes.has(q)) ? '' : null }, h('summary', { 'data-f': `groupe:${q}` }, tout.sans && q === 'manque' ? 'À fabriquer' : tout.sans && q === 'chercher' ? 'À récolter' : titre, h('span', {}, S(l.length))), grille(entier ? l : l.slice(0, 12)), entier ? '' : h('button', { type: 'button', class: 'btn d', 'data-f': `entier:${q}`, onclick: () => { entiers.add(q); dessiner(); } }, `Voir les ${l.length}`));
+      d.addEventListener('toggle', () => { if (cherche) return; if (d.open) { ouverts.add(q); fermes.delete(q); } else { ouverts.delete(q); fermes.add(q); } });
       return [d];
     });
     return [...(vises.length ? [h('h2', {}, `Tes objectifs, ${vises.length}`), grille(vises)] : []), ...(x.length ? x : [h('p', { class: 'message' }, cherche || genre !== 'tous' ? 'Aucun objet ne correspond.' : 'Rien ne te manque ici.')])];
@@ -121,15 +124,15 @@
     const vue = vueI();
     for (const b of $('i-genres').children) b.setAttribute('aria-pressed', S(b.dataset.g === genre));
     ecrire($('t-inventaire'), { sac: 'Sac', trouver: 'À trouver', marche: 'Marché' }[vue]);
-    if (!tout || (!inv && !window.OptiDonnees?.lire())) { ecrire($('i-resume'), ATTENTE_JEU); $('i-avance').replaceChildren(); $('i-corps').replaceChildren(); if ($('i-volet').open) $('i-volet').close(); ageI(); return; }
+    if (!tout || (tout.sans && (vue !== 'trouver' || !tout.contexte.ateliers))) { ecrire($('i-resume'), ATTENTE_JEU); $('i-avance').replaceChildren(); $('i-corps').replaceChildren(); if ($('i-volet').open) $('i-volet').close(); ageI(); return; }
     const jeu = [...tout.objets.values()].filter((o) => o.dansLeJeu), manque = jeu.filter((o) => !eu(o)).length, sortes = [...tout.objets.values()].filter((o) => o.nb > 0).length, actives = (inv?.ventes || []).filter((v) => v.etat === 'active').length;
-    if (vue === 'trouver') ecrire($('t-inventaire'), manque ? `${manque} objets à trouver` : 'Tu as tout trouvé !');
-    ecrire($('i-resume'), !tout.complet && vue !== 'marche' ? 'Une partie du jeu n’a pas encore été lue : les totaux vont bouger.' : vue === 'sac' ? `${sortes} sortes d’objets. Clique sur un objet pour voir son détail.` : vue === 'trouver' ? `Tu en as déjà eu ${jeu.length - manque} sur ${jeu.length}.` : actives ? `${actives} offre${actives > 1 ? 's' : ''} en cours.` : inv?.ventes ? 'Tu n’as rien en vente.' : 'Tes offres n’ont pas encore été lues.');
-    refaire($('i-avance'), vue !== 'trouver' ? [] : GENRES.slice(1).map(([g, n]) => { const l = jeu.filter((o) => o.genre === g), a = l.filter(eu).length; return l.length ? h('li', {}, h('span', {}, n), h('b', { class: 'num' }, `${a} / ${l.length}`), h('div', { class: 'barre', 'aria-hidden': 'true' }, h('i', { style: { width: `${100 * a / l.length}%` } }))) : null; }).filter(Boolean));
+    if (vue === 'trouver') ecrire($('t-inventaire'), tout.sans ? 'Tous les objets' : manque ? `${manque} objets à trouver` : 'Tu as tout trouvé !');
+    ecrire($('i-resume'), tout.sans ? `${jeu.length} objets. Clique sur l’un d’eux pour savoir comment l’avoir.` : !tout.complet && vue !== 'marche' ? 'Une partie du jeu n’a pas encore été lue : les totaux vont bouger.' : vue === 'sac' ? `${sortes} sortes d’objets. Clique sur un objet pour voir son détail.` : vue === 'trouver' ? `Tu en as déjà eu ${jeu.length - manque} sur ${jeu.length}.` : actives ? `${actives} offre${actives > 1 ? 's' : ''} en cours.` : inv?.ventes ? 'Tu n’as rien en vente.' : 'Tes offres n’ont pas encore été lues.');
+    refaire($('i-avance'), vue !== 'trouver' || tout.sans ? [] : GENRES.slice(1).map(([g, n]) => { const l = jeu.filter((o) => o.genre === g), a = l.filter(eu).length; return l.length ? h('li', {}, h('span', {}, n), h('b', { class: 'num' }, `${a} / ${l.length}`), h('div', { class: 'barre', 'aria-hidden': 'true' }, h('i', { style: { width: `${100 * a / l.length}%` } }))) : null; }).filter(Boolean));
     refaire($('i-corps'), (vue === 'sac' ? vueSac() : vue === 'marche' ? vueVentes() : vueTrouver()).filter(Boolean));
     if (vue === 'marche') choisi = null;
     volet();
-    ecrire($('i-note'), vue === 'trouver' ? 'Calculé d’après ton sac, tes offres, tes achats et ton Bestiaire. Tu as déjà eu un de ces objets ? Ouvre-le et clique sur « J’en ai déjà eu ». Chaque recette est calculée comme si tout ton sac y passait.' : '');
+    ecrire($('i-note'), vue === 'trouver' && !tout.sans ? 'Calculé d’après ton sac, tes offres, tes achats et ton Bestiaire. Tu as déjà eu un de ces objets ? Ouvre-le et clique sur « J’en ai déjà eu ». Chaque recette est calculée comme si tout ton sac y passait.' : '');
     ageI();
   }
   // Pour l'Accueil : ce qu'on peut fabriquer sans l'avoir jamais eu, et les objectifs avec leur prochaine étape.

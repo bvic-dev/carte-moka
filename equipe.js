@@ -28,6 +28,9 @@ const FORMES = { // reprises de app.js, puis celles propres à cet écran
   cooking: ['M3 10h18v5a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7z', 'M8 7c-2-2 2-3 0-5M13 7c-2-2 2-3 0-5M18 7c-2-2 2-3 0-5'],
   fonderie: ['M3 22V10l4-3V2h10v5l4 3v12z', 'M8 22v-5a4 4 0 0 1 8 0v5M7 7h10'],
   patte: ['M12 11c4 0 7 4 7 7.5 0 5-4 3-7 3s-7 2-7-3C5 15 8 11 12 11zM4 6a2.2 2.7 0 1 0 .01 0zM9 1.5a2.2 2.7 0 1 0 .01 0zM15 1.5a2.2 2.7 0 1 0 .01 0zM20 6a2.2 2.7 0 1 0 .01 0z', ''],
+  bouclier: ['M12 1.500l9 3.200v6.800c0 5.500-3.700 9.500-9 11.500-5.300-2-9-6-9-11.500V4.700z', 'M12 5v14M7 10h10'],
+  parchemin: ['M6 2h14v15c0 3-1 5-4 5H5c-2 0-3-1.500-3-3.500V16h4z', 'M10 7h6M10 11h6M6 16h9v3'],
+  sac: ['M8 7V5a4 4 0 0 1 8 0v2h2c3 3 4 6 4 9 0 4-3 6-6 6H8c-3 0-6-2-6-6 0-3 1-6 4-9z', 'M8 7h8M8 14h8'],
   atelier: ['M1 6h5v-2h16c0 5-4 6-7 7v5l4 3v3H5v-3l4-3v-5C5 11 2 10 1 6z', ''],
 };
 
@@ -160,7 +163,7 @@ function etatLecture() {
   const suite = l ? 'Voici les dernières données connues.' : '';
   let a = null;
   if (contact === 'recharger') a = ['L’extension a été mise à jour. Recharge cette page.', suite];
-  else if (contact !== 'ok' && Date.now() - ouverture > 4000) {
+  else if (contact !== 'ok' && Date.now() - ouverture > 4000 && (contact || eq)) { // jamais eu l'extension : rien d'anormal, voir bonus()
     a = contact === 'ancienne' ? ['Ton extension est trop ancienne pour cet écran.', `Ouvre chrome://extensions, clique sur ↻, puis recharge le jeu et cette page. ${suite}`]
       : ['L’extension ne répond pas.', `Vérifie qu’elle est installée et active dans Chrome, puis recharge cette page. ${suite}`];
   } else if (contact === 'ok' && muet()) a = [`Le jeu ne répond pas, son onglet est sans doute fermé.${l ? ` Dernières données il y a ${minutes(age)}.` : ''}`, 'Ouvre le jeu et connecte-toi. S’il est déjà ouvert, recharge son onglet.'];
@@ -171,6 +174,28 @@ function etatLecture() {
   if (a) { ecrire($('alerte').firstChild, a[0]); ecrire($('alerte').lastChild, a[1]); }
   const lu = `${l ? `Lu il y a ${ilYA(age)}` : 'Aucune donnée pour l’instant'}${manuel && attente != null && !muet() ? ', lecture en cours…' : ''}`;
   ecrire($('age'), lu); for (const e of document.querySelectorAll('.age-equipe')) ecrire(e, lu);
+}
+
+/* ---------- Sans extension ---------- */
+// besoin : l'écran ne montre que ta partie, il est vide sans elle. Sinon : ce qu'elle ajoute à un écran déjà utile.
+const BONUS = {
+  accueil: [false, 'Ton équipe, tes récoltes en cours et ce que tu peux faire tout de suite.'],
+  metiers: [true, 'Cet écran montre ce que fait chacun de tes Mokas et quand il revient.'], base: [true, 'Cet écran montre tes bâtiments, qui y travaille et les niveaux de métier de tes Mokas.'],
+  mokas: [true, 'Cet écran compare les stats de tes Mokas.'], opti: [true, 'Cet écran conseille quoi mettre sur chacun de tes Mokas.'],
+  sac: [true, 'Cet écran montre ton sac.'], marche: [true, 'Cet écran montre le marché et tes offres.'],
+  gisements: [false, 'Qui, dans ton équipe, peut récolter chaque ressource.'], builds: [false, 'Partir de tes vrais Mokas et de tes vrais objets.'], ateliers: [false, 'Ce que tu peux fabriquer avec ton sac, et ce qu’il te manque.'],
+  trouver: [false, 'Ce que tu as déjà eu, et ce qu’il te reste à trouver.'], quetes: [false, 'Tes quêtes finies et ton avancée.'], bestiaire: [false, 'Les monstres que tu as battus et le butin qu’il te manque.'],
+};
+let vueBonus = 'accueil';
+function bonus(v = vueBonus) {
+  vueBonus = v;
+  const sans = contact == null && !eq && Date.now() - ouverture > 1500, x = sans && propre(BONUS, v), b = $('bonus');
+  document.body.classList.toggle('sans-ext', sans); document.body.classList.toggle('sans-contenu', !!(x && x[0]));
+  b.hidden = !x;
+  if (!x || b.dataset.vue === v) return;
+  b.parentElement.append(b); // les infos d'abord, le bonus après
+  b.dataset.vue = v; b.className = `feuille bonus ${x[0] ? 'besoin' : ''}`;
+  b.replaceChildren(h('div', {}, h('strong', {}, x[0] ? 'Il faut l’extension pour cet écran' : 'En bonus, avec l’extension'), h('span', {}, `${x[1]}${x[0] ? ' Elle lit ta partie dans le jeu, sur ordinateur.' : ''}`)), h('a', { class: `btn ${x[0] ? 'p' : ''}`, href: 'installer.html' }, 'Installer l’extension'));
 }
 
 /* ---------- Médaillons ---------- */
@@ -224,7 +249,7 @@ const xpAttendue = ({ xp }) => (xp?.gain > 0 ? `, ≈\u00a0+${xp.gain}\u00a0XP${
 const quantite = (e) => quoiFait(e) + xpAttendue(e);
 function quoiFait(e) {
   const { code, a } = e;
-  if (a.genre === 'cuisine') return a.recette ? nomRes(a.recette) : 'Plat inconnu';
+  if (a.genre === 'cuisine') return a.recette ? `${nomRes(a.recette)}${a.nb > 1 ? ` : ${a.nb} plats` : ''}` : 'Plat inconnu';
   if (a.genre === 'chantier') return a.vers ? `Amélioration vers le niveau ${a.vers}` : 'Amélioration du bâtiment';
   if (a.genre === 'atelier') {
     const l = e.produits || a.produits.map((p) => ({ res: p.res, nb: null }));
@@ -277,7 +302,16 @@ function piste(m, e) {
   const { xs } = C.reperes(a), place = Math.min(1, ...xs.slice(1).map((x, i) => x - xs[i]));
   return h('div', { class: 'piste', role: 'img', style: { '--e': place, '--b': carte && a.lieu ? biomeDe(a.lieu.biome)[1] : '#d9cdb8' } }, h('i'), h('b'),
     sym('village', '#fff', '', { '--x': 0 }), carte && sym('village', '#fff', '', { '--x': 1 }),
-    xs.map((x) => { const s = sym(sorte, coul, 'fruit', { '--x': x }); s.dataset.x = x; return s; }), med(m));
+    xs.map((x) => {
+      const s = sym(sorte, coul, 'fruit', { '--x': x });
+      s.dataset.x = x;
+      if (a.genre !== 'cuisine' || !/^[a-z0-9_]+$/.test(a.recette || '')) return s;
+      // En cuisine, l'image du plat ; le symbole reste en secours.
+      const i = h('img', { class: 'fruit plat', alt: '', referrerpolicy: 'no-referrer', style: { '--x': x }, src: `https://mokaonline.com/assets/recipes/${a.recette}.png` });
+      i.dataset.x = x;
+      i.onerror = () => { s.classList.toggle('reste-a-faire', i.classList.contains('reste-a-faire')); i.replaceWith(s); };
+      return i;
+    }), med(m));
 }
 function majPiste(d, e) {
   d.style.setProperty('--p', e.p.toFixed(4));
@@ -292,7 +326,7 @@ function ligne(m, e) {
   const x = {}, faim = m.faim >= C.FAIM_SIGNALEE && e.code !== 'faim';
   if (aPiste(e)) x.piste = piste(m, e);
   const par = x.piste ? C.reperes(e.a).par : 1;
-  const texte = ACTIFS.has(e.code) ? h('small', { class: 'num' }, h('span', {}, x.q = h('span'), par > 1 ? `, un symbole = ${par} unités` : ''), x.etape = h('span')) : x.phrase = h('p');
+  const texte = ACTIFS.has(e.code) ? h('small', { class: 'num' }, h('span', {}, x.q = h('span'), par > 1 ? `, un symbole = ${par} ${e.a.genre === 'cuisine' ? 'plats' : 'unités'}` : ''), x.etape = h('span')) : x.phrase = h('p');
   x.li = h('li', { class: `l ${CLASSES[e.code] || e.code}` }, med(m),
     h('div', {}, boutonNom(m), h('span', { class: 'quoi' }, ou(e, m)), faim && h('span', { class: 'quoi faim' }, `Affamé : faim ${m.faim} sur 100`)),
     h('div', { class: 'trajet' }, x.piste, texte),
@@ -322,7 +356,7 @@ function tic() {
     if (x.piste) majPiste(x.piste, e);
   }
   resume(tous);
-  etatLecture();
+  etatLecture(); bonus();
   if ($('detail').open) majFiche(tous.find((x) => x.m.id === fiche), t);
 }
 function resume(tous) {
@@ -474,6 +508,7 @@ function aller(depuisMenu) {
   if ($('detail').open) $('detail').close();
   marquerMenu(v);
   for (const e of document.querySelectorAll('main > [id^="v-"]')) e.hidden = e.id !== `v-${bloc}`;
+  bonus(v);
   if (bloc === 'metiers') { for (const e of document.querySelectorAll('#v-metiers > [data-vue]')) e.hidden = e.dataset.vue !== v; ecrire($('t-qui'), TRAVAIL[v]); resumeTravail(); }
   document.title = `${VUES[v][0]}, Carte Moka`;
   scrollTo(0, 0);

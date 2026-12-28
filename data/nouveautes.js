@@ -1,6 +1,16 @@
 // Nouveautés du site, la plus récente en premier. À compléter à chaque mise en ligne qui change quelque chose pour les joueurs.
 // id : augmente de 1 à chaque fois. extension : numéro de version, seulement si l'extension est à remettre à jour.
 window.NOUVEAUTES = [
+  { id: 7, date: '2026-12-28', titre: 'Le site marche maintenant sans extension', points: [
+    'Bestiaire, recettes, objets, quêtes, prérequis, zaaps et villages : tout ce qu’on a découvert est visible par tous, sans rien installer.',
+    'Les gisements changent de place : c’est l’extension qui les repère, map par map, et les garde dans ton navigateur.',
+    'Les builds aussi : crée un Moka imaginaire et compare tout l’équipement du jeu.',
+    'L’extension devient un bonus. Elle ajoute ta partie : ton équipe, ton sac, tes récoltes et ce qu’il te manque.',
+    'Tu as trouvé un butin ou une recette que le site ignore ? Il te le dit, et tu peux envoyer tes découvertes depuis « Aider le site ».',
+  ] },
+  { id: 6, date: '2026-12-28', titre: 'Les plats se voient en cuisine', extension: '1.30.4', points: [
+    'Quand un Moka cuisine, sa piste montre l’image du plat, une fois par plat prévu.',
+  ] },
   { id: 5, date: '2026-12-28', titre: 'Grandes récoltes de nouveau visibles', points: [
     'Au-delà de 40 unités, les symboles disparaissaient de la piste d’un Moka. Ils sont maintenant regroupés : « un symbole = 2 unités ».',
   ] },

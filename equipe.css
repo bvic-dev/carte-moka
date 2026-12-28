@@ -69,6 +69,8 @@ h2{font-size:21px;line-height:1.2;letter-spacing:-.01em}
 .piste b{position:absolute;top:50%;height:4px;margin-top:-2px;left:20px;border-radius:2px;background:var(--encre);width:calc((100% - 40px)*var(--p))}
 .piste .sym{position:absolute;top:50%;left:calc(20px + (100% - 40px)*var(--x));width:20px;height:20px;transform:translate(-50%,-50%)}
 .piste .fruit{width:clamp(6px,calc((100% - 40px)*var(--e)*.9),20px);height:auto;aspect-ratio:1}
+.piste .plat{position:absolute;top:50%;left:calc(20px + (100% - 40px)*var(--x));width:clamp(12px,calc((100% - 40px)*var(--e)*.95),30px);transform:translate(-50%,-50%);object-fit:contain}
+.piste .plat.reste-a-faire{filter:grayscale(1);opacity:.45}
 .piste .sym.reste-a-faire .forme{fill:#fff!important;stroke-opacity:.45}
 .piste .sym.reste-a-faire .halo{stroke-opacity:.5;fill-opacity:.5}
 .piste .sym.reste-a-faire .reflet{opacity:.25}

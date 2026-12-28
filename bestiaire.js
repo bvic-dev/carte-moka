@@ -2,7 +2,8 @@
 // Écran Bestiaire. L'extension lit le livre du jeu (bestiaire.js de son côté) ; les biomes viennent de la carte. Utilise les outils d'equipe.js.
 (() => {
   const CLE_B = 'carte-moka-bestiaire', { TYPES, stat, nomObjet, sansAccent, image } = window.Objets;
-  let livre = null, filtre = 'tous', demande = 0, contactB = false;
+  // livre : le savoir commun, avec mes découvertes par-dessus. livre.sans : aucune lecture de mon jeu.
+  let livre = window.Commun?.bestiaire(null) || null, filtre = 'tous', demande = 0, contactB = false;
   const nomMonstreB = (p) => propre(window.MONSTRES, p.id) || propre(window.MONSTRES_RARES, p.id) || propre({ armored_sheep: 'Mouton Maillé' }, p.id) || p.nom || lisible(p.id) || 'Monstre inconnu';
 
   // Le Mouton noir se cache dans les groupes de Moutons Maudits.
@@ -12,7 +13,7 @@
     let vus = {};
     try { vus = JSON.parse(localStorage.getItem('carte-moka-v1'))?.faune || {}; } catch { /* pas de carte ici */ }
     const biomes = Object.keys(window.BIOMES).filter((b) => (window.FAUNE[b] || window.FAUNE_PAR_DEFAUT).includes(id) || (b === window.BIOME_BERGER && id === 'pasture_shepherd') || vus[b]?.[id]);
-    const n = biomes.map((b) => vus[b]?.[id]).filter(Array.isArray);
+    const n = biomes.flatMap((b) => [vus[b]?.[id], window.Commun?.niveaux(b, id)]).filter(Array.isArray);
     return { biomes, niveaux: n.length ? [Math.min(...n.map((x) => x[0])), Math.max(...n.map((x) => x[1]))] : null };
   }
   function nettoyer(b) {
@@ -25,7 +26,7 @@
     const l = [], f = o.fiche;
     if (o.genre === 'resource' || !f) {
       const n = Number(propre(livre.stocks, o.id)) || 0, u = propre(livre.usages, o.id);
-      l.push(h('small', {}, 'Dans ton sac : ', h('b', {}, S(n))));
+      if (!livre.sans && (n || !o.pasEu)) l.push(h('small', {}, 'Dans ton sac : ', h('b', {}, S(n))));
       if (Array.isArray(u) && u.length) l.push(h('small', { title: u.map(([, q, nb]) => `${nomObjet({ id: q })} : ${nb}`).join('\n') }, `Sert à faire : ${enumerer(u.slice(0, 3).map(([, q, nb]) => `${nomObjet({ id: q })} (${nb})`))}${u.length > 3 ? `, et ${u.length - 3} autre${u.length > 4 ? 's' : ''}` : ''}`));
     } else {
       l.push(h('small', {}, [o.genre === 'rune' ? `Rune ${propre(TYPES, f.type) || ''}`.trim() : propre(TYPES, f.type) || 'Équipement', f.niveau > 1 ? `niveau ${f.niveau}` : ''].filter(Boolean).join(', ')));
@@ -35,16 +36,16 @@
     return l;
   }
   function carteMonstre(p, q) {
-    const hote = propre(CACHE_DANS, p.id), trouves = p.butin.filter(Boolean), caches = p.butin.length - trouves.length, { biomes, niveaux: n } = lieux(hote || p.id), nom = nomMonstreB(p);
+    const hote = propre(CACHE_DANS, p.id), trouves = p.butin.filter(Boolean), caches = p.butin.length - trouves.length, miens = trouves.filter((o) => !o.pasEu).length, { biomes, niveaux: n } = lieux(hote || p.id), nom = nomMonstreB(p);
     const niv = n && !hote ? (n[0] === n[1] ? `niveau ${n[0]}` : `niveaux ${n[0]} à ${n[1]}`) : p.niveau ? `vaincu jusqu’au niveau ${p.niveau}` : '';
     const ou = hote ? h('a', { href: `index.html#monstre=${hote}` }, 'Parmi les Moutons Maudits') : biomes.length ? h('a', { href: `index.html#monstre=${p.id}` }, biomes.length > 2 ? `${biomes.length} biomes` : enumerer(biomes.map((b) => window.BIOMES[b][0]))) : 'Lieu pas encore connu';
     const teinte = biomes.length && biomes.length < 5 ? window.BIOMES[biomes[0]][1] : '#d9cdb8';
     return h('li', { class: `monstre ${caches ? '' : 'complet'}` }, h('span', { class: 'trogne', style: { '--c': teinte } }, image(p.image, nom, 'trogne')),
       h('div', { class: 'infos' }, h('h2', {}, nom), h('p', {}, ou, niv && `, ${niv}`),
-        h('p', {}, p.battus ? `${p.battus} éliminé${p.battus > 1 ? 's' : ''}` : 'Jamais battu'),
-        p.butin.length ? h('div', { class: 'compte' }, `${trouves.length} sur ${p.butin.length}`, h('div', { class: 'barre', style: { '--c': caches ? '#5b8ea0' : '#2f9e5b' } }, h('i', { style: { width: `${(trouves.length / p.butin.length) * 100}%` } }))) : ''),
-      h('ul', { class: 'butin', 'aria-label': `Butin de ${nom}` }, trouves.map((o) => { const m = nomObjet(o); return h('li', { class: q && sansAccent(m).includes(q) ? 'trouve-q' : '' }, image(o.genre === 'rune' ? window.Objets.imageRune(o) : o.image, m), h('div', {}, h('strong', {}, m), details(o))); }),
-        caches ? h('li', { class: 'cache' }, `${caches} objet${caches > 1 ? 's' : ''} à découvrir`) : ''));
+        p.battus == null ? '' : h('p', {}, p.battus ? `${p.battus} éliminé${p.battus > 1 ? 's' : ''}` : 'Jamais battu'),
+        p.butin.length ? h('div', { class: 'compte' }, livre.sans ? `${trouves.length} butin${trouves.length > 1 ? 's' : ''} connu${trouves.length > 1 ? 's' : ''} sur ${p.butin.length}` : `${miens} sur ${p.butin.length}`, h('div', { class: 'barre', style: { '--c': miens < p.butin.length ? '#5b8ea0' : '#2f9e5b' } }, h('i', { style: { width: `${(miens / p.butin.length) * 100}%` } }))) : ''),
+      h('ul', { class: 'butin', 'aria-label': `Butin de ${nom}` }, trouves.map((o) => { const m = nomObjet(o); return h('li', { class: `${q && sansAccent(m).includes(q) ? 'trouve-q' : ''} ${o.pasEu ? 'pas-eu' : ''}` }, image(o.genre === 'rune' ? window.Objets.imageRune(o) : o.image, m), h('div', {}, h('strong', {}, m), o.pasEu && h('small', { class: 'a-trouver' }, 'Pas encore trouvé par toi'), details(o))); }),
+        caches ? h('li', { class: 'cache' }, `${caches} butin${caches > 1 ? 's' : ''} que personne n’a encore signalé${caches > 1 ? 's' : ''}`) : ''));
   }
   function afficherLivre() {
     if (!livre) {
@@ -52,17 +53,17 @@
       ecrire($('b-age'), ''); $('b-note').hidden = true; $('b-liste').replaceChildren();
       return;
     }
-    const total = livre.pages.reduce((s, p) => s + p.butin.length, 0), eus = livre.pages.reduce((s, p) => s + p.butin.filter(Boolean).length, 0), battus = livre.pages.filter((p) => p.victoires > 0).length;
-    ecrire($('b-resume'), `${battus} monstres battus sur ${livre.pages.length}, ${eus} objets trouvés sur ${total}.`);
+    const total = livre.pages.reduce((s, p) => s + p.butin.length, 0), compter = (f) => livre.pages.reduce((s, p) => s + p.butin.filter(f).length, 0), eus = compter((o) => o && !o.pasEu), battus = livre.pages.filter((p) => p.victoires > 0).length;
+    ecrire($('b-resume'), livre.sans ? `${livre.pages.length} monstres, ${eus} butins connus sur ${total}.` : `${battus} monstres battus sur ${livre.pages.length}, ${eus} objets trouvés sur ${total}.`);
     $('b-note').hidden = false;
-    const q = sansAccent($('b-q').value.trim()), reste = (p) => p.butin.filter((o) => !o).length, part = (p) => (p.butin.length ? 1 - reste(p) / p.butin.length : 1);
+    const q = sansAccent($('b-q').value.trim()), reste = (p) => p.butin.filter((o) => !o || o.pasEu).length, part = (p) => (p.butin.length ? 1 - reste(p) / p.butin.length : 1);
     const TRI = { rang: (a, b) => a.rang - b.rang, reste: (a, b) => part(a) - part(b) || reste(b) - reste(a), nom: (a, b) => nomMonstreB(a).localeCompare(nomMonstreB(b), 'fr'), victoires: (a, b) => b.battus - a.battus };
     const l = livre.pages.filter((p) => (filtre === 'tous' || (filtre === 'reste') === reste(p) > 0) && (!q || [nomMonstreB(p), ...p.butin.filter(Boolean).map(nomObjet), ...lieux(p.id).biomes.map((b) => window.BIOMES[b][0])].some((x) => sansAccent(x).includes(q)))).sort(TRI[$('b-tri').value]);
     $('b-liste').replaceChildren(...(l.length ? l.map((p) => carteMonstre(p, q)) : [h('li', { class: 'note' }, 'Aucun monstre ne correspond.')]));
     age();
   }
   function age() {
-    if (!livre) return;
+    if (!livre || livre.sans) return;
     ecrire($('b-age'), direAge(livre.le, livre.erreur));
   }
   const visibleB = () => location.hash === '#bestiaire' && !document.hidden;
@@ -74,7 +75,7 @@
   function recevoirLivre(b, garder) {
     const v = nettoyer(b);
     if (!v || (livre && v.le < livre.le)) return;
-    livre = v;
+    livre = window.Commun?.bestiaire(v) || v;
     if (garder) try { localStorage.setItem(CLE_B, JSON.stringify(b)); } catch { /* copie facultative */ }
     afficherLivre();
   }

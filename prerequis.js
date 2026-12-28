@@ -19,13 +19,13 @@
     const res = Object.keys(window.RESSOURCES).sort((a, b) => !!de(b) - !!de(a) || dur(b) - dur(a) || nomRes(a).localeCompare(nomRes(b), 'fr')), n = res.filter(de).length;
     $('prerequis').dataset.resume = (n === res.length ? `Les ${n} ressources du monde sont relevées, les plus exigeantes en premier.` : `${n} ressources relevées sur ${res.length}. Les autres se notent quand tu ouvres le panneau d’un gisement dans le jeu.`);
     if (location.hash === '#gisements') resumeTravail();
-    refaire($('prerequis'), [h('thead', {}, h('tr', {}, ['Ressource', 'Métier', 'Stats', 'Endurance', 'Qui peut y aller'].map((x) => h('th', { scope: 'col' }, x)))),
+    refaire($('prerequis'), [h('thead', {}, h('tr', {}, ['Ressource', 'Métier', 'Stats', 'Endurance', ...(prep.mokas.length ? ['Qui peut y aller'] : [])].map((x) => h('th', { scope: 'col' }, x)))),
       h('tbody', {}, res.map((r) => {
-        const p = de(r), i = window.RESSOURCES[r], tete = h('th', { scope: 'row' }, h('span', { class: 'quoi-t' }, sym(i.metier, i.couleur), nomRes(r)));
+        const p = de(r), i = window.RESSOURCES[r], tete = h('th', { scope: 'row' }, h('span', { class: 'quoi-t' }, sym(i.metier, i.couleur), prep.mokas.length ? nomRes(r) : h('a', { href: `index.html#ressource=${r}` }, nomRes(r))));
         if (!p) return h('tr', { class: 'inconnu' }, tete, h('td', { colspan: 4 }, 'Pas encore relevé'));
         const l = prep.mokas.map((m) => ({ m, k: window.Prerequis.manques(m, r) })), oui = l.filter((x) => !x.k.length), proche = l.filter((x) => x.k.length).sort((a, b) => P.effort(a.k) - P.effort(b.k))[0];
         const stats = [[p.stat1, p.min1], [p.stat2, p.min2]].filter(([, v]) => v > 0).map(([k, v]) => `${P.nomStat(k)} ${v}`).join(', ');
-        return h('tr', {}, tete, h('td', {}, `Niveau ${p.metier}`), h('td', {}, stats || 'Aucune'), h('td', {}, p.endurance ? S(p.endurance) : 'Aucune'), h('td', {}, !l.length ? 'Mokas pas encore lus' : oui.length === l.length ? 'Tous' : oui.length ? enumerer(oui.map((x) => x.m.nom)) : [h('b', {}, 'Personne. '), `Le plus proche, ${proche.m.nom} : ${dire(proche.k)}.`]));
+        return h('tr', {}, tete, h('td', {}, `Niveau ${p.metier}`), h('td', {}, stats || 'Aucune'), h('td', {}, p.endurance ? S(p.endurance) : 'Aucune'), l.length > 0 && h('td', {},  oui.length === l.length ? 'Tous' : oui.length ? enumerer(oui.map((x) => x.m.nom)) : [h('b', {}, 'Personne. '), `Le plus proche, ${proche.m.nom} : ${dire(proche.k)}.`]));
       }))]);
   }
   addEventListener('message', (e) => {

@@ -174,7 +174,8 @@
       const j = eq.cuisine.jobs.find((v) => cle(v.assignedMokaId) === m.id && v.status === 'active' && v.canClaim !== true);
       if (j) {
         const reste = nombre(j.timeRemainingSec), debut = lireDate(j.startedAt), fin = lireDate(j.endsAt) ?? (reste != null ? eq.instants.cuisine + reste * 1000 : null);
-        return { genre: 'cuisine', xp: nombre(j.plannedCookingXp), recette: cle(j.recipeCode), debut, fin, duree: debut && fin > debut ? fin - debut : null };
+        const duree = debut && fin > debut ? fin - debut : null;
+        return { genre: 'cuisine', xp: nombre(j.plannedCookingXp), recette: cle(j.recipeCode), debut, fin, duree, nb: nombreDePlats(j, duree) };
       }
     }
     if (m.bloque && !m.surCarte && !m.auPoste) return { genre: 'faim' };
@@ -327,6 +328,15 @@
     return { ...e, xp, fin: a.fin, sure: !a.stockAvant, reste, p: a.debut != null ? part(t, a.debut, a.finService) : null, etape: a.stockAvant ? ['stock', a.fin, false] : null };
   }
 
+  // Combien de plats dans une cuisson. L'extension le lit depuis la version 1.30.4 ; avant, on le retrouve par la durée d'un plat, si le compte tombe juste.
+  const SECONDES_PLAT = { carrot_soup: 20, grilled_leg_of_cursed_lamb: 15, pasture_stew: 35, roasted_carrots: 15 };
+  function nombreDePlats(j, duree) {
+    const lu = nombre(j.plats);
+    if (lu > 0) return Math.floor(lu);
+    const n = duree / 1000 / (Object.hasOwn(SECONDES_PLAT, j.recipeCode) ? SECONDES_PLAT[j.recipeCode] : NaN);
+    return n >= 1 && Math.abs(n - Math.round(n)) < 0.02 ? Math.round(n) : null;
+  }
+
   // Position, de 0 à 1 sur le trajet, de chaque unité récoltée ou fabriquée pendant cette tâche. Vide si le rendement est inconnu.
   const MAX_REPERES = 40, MAX_UNITES = 2000; // au-delà de 40, les symboles se toucheraient ; 2000 protège d'un rendement absurde
   function unites(a) {
@@ -346,7 +356,8 @@
         // Une fabrication commencée avec la session n'est pas une unité finie : marge de 2 % pour les arrondis.
         for (let u = zero + (Math.floor((debut - zero) / cycle + 0.02) + 1) * cycle; u <= a.fin && l.length <= MAX_UNITES; u += cycle) l.push(part(u, debut, a.fin));
       }
-    } else if (a.genre === 'cuisine' || a.genre === 'chantier') l.push(1);
+    } else if (a.genre === 'cuisine') { const n = Math.min(MAX_UNITES, a.nb || 1); for (let k = 1; k <= n; k++) l.push(k / n); // un plat après l'autre
+    } else if (a.genre === 'chantier') l.push(1);
     return l.length > MAX_UNITES ? [] : l.sort((x, y) => x - y);
   }
   // Symboles à dessiner : { xs, par }. Trop d'unités : un symbole en vaut plusieurs, à la place de la dernière de son groupe.
@@ -374,7 +385,7 @@
   // Marge de 12 s : une fin recalculée bouge un peu, mais deux plats qui se suivent ont au moins 15 s d'écart.
   const prochaineRelance = (l, faites) => l.find((x) => !(Math.abs((faites.get(x.cle) ?? -Infinity) - x.le) < 12000)) || null;
 
-  const api = { PARTIES, STATS, METIERS, PALIERS, FAIM_SIGNALEE, nombre, texte, lireDate, nettoyer, paliersDe, avance, roleDe, preparer, etat, unites, reperes, estLibre, rang, comparer, echeances, prochaineRelance };
+  const api = { PARTIES, STATS, METIERS, PALIERS, FAIM_SIGNALEE, nombre, texte, lireDate, nettoyer, paliersDe, avance, roleDe, preparer, etat, unites, reperes, nombreDePlats, estLibre, rang, comparer, echeances, prochaineRelance };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else globalThis.EquipeCalcul = api;
 })();

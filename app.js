@@ -359,8 +359,10 @@ function majReperes() {
 let donjonsAffiches = 0;
 function majListe() {
   donjonsAffiches = portails().length;
-  const cat = catalogue();
-  $('total').textContent = `(${gisements().length} gisements)`;
+  // Sans aucun gisement connu, une liste de zéros n'aide pas : « Ressources par zone » dit où chercher.
+  const nbGis = gisements().length, cat = nbGis ? catalogue() : [];
+  $('total').textContent = nbGis ? `(${nbGis} gisements)` : '';
+  $('sans-gisement').hidden = nbGis > 0;
   majChasse();
   majMonstres();
   const groupes = [['Lieux', LIEUX.map((l) => ({ ...l, nom: l.pluriel || `${l.nom}s`, n: l.liste().length }))],
@@ -374,7 +376,8 @@ function majListe() {
     }));
   }));
   const n = local.ajouts.length + Object.keys(local.epuises).length + local.zaaps.length + local.villages.length + local.pnj.length;
-  $('attente').textContent = n ? `${n} modification${n > 1 ? 's' : ''} à publier : exporte le fichier et remplace data/gisements.js.` : '';
+  $('exporter').hidden = !AVEC_FILE;
+  $('attente').textContent = n && AVEC_FILE ? `${n} modification${n > 1 ? 's' : ''} à publier : exporte le fichier et remplace data/gisements.js.` : '';
 }
 function majMonstres() {
   const ids = [...new Set([...Object.keys(window.MONSTRES_RARES), ...Object.keys(local.monstres).filter(estRare)])];
@@ -623,7 +626,8 @@ addEventListener('message', (e) => {
   const v = e.data.trajet, a = e.data.arrete, premier = !gpsPret;
   $('arrete').hidden = !a || !!v;
   if (a) $('arrete').querySelector('span').textContent = `Scan arrêté, ${a.nom} : ${a.faites}/${a.total} maps`;
-  gpsPret = true;
+  gpsPret = true; document.querySelector('.zones').hidden = false; // l'extension répond : le scan a un sens
+ 
   trajet = Array.isArray(v?.etapes) ? v : null;
   $('gps').hidden = !trajet;
   const s = trajet?.scan, debutScan = !avancee;

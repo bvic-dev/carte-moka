@@ -54,4 +54,16 @@
 #sousmenu{margin:4px 0 6px}
 #sousmenu[hidden]{display:none!important}
 .pied{margin:0 0 4px;text-align:center;font-size:13px;color:#fff}
-.pied a{color:inherit}
+.pied a{color:inherit;margin:0 8px}
+/* Sans extension : l'encart bonus, et rien qui parle d'une lecture du jeu. */
+.bonus{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:14px 20px;margin:16px 0}
+.bonus strong{display:block;font-size:16px}.bonus span{color:var(--doux);font-size:15px;max-width:70ch;display:block}
+.bonus.besoin{padding:26px 24px}.bonus.besoin strong{font-size:19px;margin-bottom:4px}
+.bonus[hidden],#trouvailles[hidden]{display:none}
+.sans-ext .titre-page .age{display:none}
+.sans-contenu :is(#v-metiers,#v-mokas,#v-opti,#v-inventaire) > :not(.titre-page){display:none}
+.sans-contenu .titre-page p{display:none}
+.trouvailles{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 18px;margin-bottom:16px;border-radius:12px;background:#fff0c4;color:var(--encre)}
+.trouvailles div{flex:1 1 320px}.trouvailles strong{display:block}.trouvailles span{font-size:15px}
+.feuille :is(p,li) a:not(.btn),#prerequis a{color:inherit}
+#prerequis .quoi-t{display:flex;align-items:center;gap:8px}

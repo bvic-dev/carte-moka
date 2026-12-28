@@ -87,7 +87,7 @@
     async cuisine() {
       const corps = await lire('/api/cooking/workshop');
       return { serveur: heureServeur(corps), donnees: {
-        jobs: liste(corps, 'jobs').map((j) => garder(j, ['assignedMokaId', 'recipeCode', 'status', 'startedAt', 'endsAt', 'timeRemainingSec', 'canClaim', 'plannedCookingXp'])),
+        jobs: liste(corps, 'jobs').map((j) => ({ ...garder(j, ['assignedMokaId', 'recipeCode', 'status', 'startedAt', 'endsAt', 'timeRemainingSec', 'canClaim', 'plannedCookingXp']), plats: (Array.isArray(j.outputs) ? j.outputs : []).reduce((t, o) => t + (Number(o?.quantity) || 0), 0) || null })),
         professions: liste(corps, 'cookingProfessionProgress', true).map((p) => garder(p, METIER)),
       } };
     },

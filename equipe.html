@@ -6,12 +6,12 @@
 <title>Métiers, Carte Moka</title>
 <meta name="description" content="Ce que font tes Mokas dans Moka Online, leurs métiers et leurs stats. Site de fan non officiel.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="equipe.css?v=b0e3a2de">
+<link rel="stylesheet" href="equipe.css?v=e0339a64">
 <link rel="stylesheet" href="menu.css?v=f25c2b10">
-<link rel="stylesheet" href="socle.css?v=c660d40d">
+<link rel="stylesheet" href="socle.css?v=f834f0f9">
 <link rel="stylesheet" href="accueil.css?v=27d8a7ff">
-<link rel="stylesheet" href="bestiaire.css?v=7de401f5">
-<link rel="stylesheet" href="ateliers.css?v=48c5c8cc">
+<link rel="stylesheet" href="bestiaire.css?v=43719fb2">
+<link rel="stylesheet" href="ateliers.css?v=084ce670">
 <link rel="stylesheet" href="opti.css?v=b33526ee">
 <link rel="stylesheet" href="builds.css?v=638a0f35">
 <link rel="stylesheet" href="inventaire.css?v=c2798924">
@@ -22,7 +22,10 @@
 <main class="page">
   <nav id="sousmenu" class="segments" aria-label="Dans cette partie" hidden></nav>
   <div id="lecture"><span class="num" id="age"></span><button type="button" id="actualiser">Actualiser</button></div>
+  <div id="trouvailles" role="status" hidden></div>
   <div id="alerte" role="status" hidden><strong></strong><span></span></div>
+
+  <div id="bonus" hidden></div>
 
   <div id="v-accueil" hidden>
     <div class="titre-page"><h1 id="t-accueil" tabindex="-1">Accueil</h1><div class="age"><span id="ac-age" class="num"></span><button type="button" class="btn clair" id="ac-actualiser">Actualiser</button></div></div>
@@ -166,7 +169,7 @@
 </main>
 <dialog id="detail" aria-labelledby="d-nom"></dialog>
 <div id="annonce" role="status"></div>
-<p class="pied"><a href="nouveautes.html">Nouveautés</a></p>
+<p class="pied"><a href="nouveautes.html">Nouveautés</a> <a href="aider.html">Aider le site</a></p>
 <p class="pied"><a href="installer.html">Installer l’extension</a></p>
 <footer id="mention">Site de fan non officiel. Moka Online appartient à ses créateurs.</footer>
 
@@ -176,26 +179,30 @@
 <script src="prerequis-calcul.js?v=b7c9b5d1"></script>
 <script src="data/catalogue.js?v=ab7baeda"></script>
 <script src="data/quetes.js?v=3048de29"></script>
+<script src="data/commun.js?v=f0b40b71"></script>
+<script src="commun-calcul.js?v=55d5e148"></script>
+<script src="commun.js?v=6a6ee7a9"></script>
 <script src="menu.js?v=023e7c38"></script>
-<script src="equipe-calcul.js?v=7dddc4ec"></script>
+<script src="equipe-calcul.js?v=79895145"></script>
 <script src="portraits.js?v=3bec081b"></script>
-<script src="equipe.js?v=780c9c15"></script>
-<script src="prerequis.js?v=7ee6b90d"></script>
+<script src="equipe.js?v=5bfd62ae"></script>
+<script src="prerequis.js?v=0e632bf5"></script>
 <script src="objets.js?v=37b024c4"></script>
-<script src="bestiaire.js?v=64f1f391"></script>
+<script src="bestiaire.js?v=70f733e7"></script>
 <script src="ateliers-calcul.js?v=561f3cc3"></script>
-<script src="ateliers.js?v=4eb88544"></script>
+<script src="ateliers.js?v=e1c0c15a"></script>
 <script src="opti-calcul.js?v=af2ae25a"></script>
 <script src="builds-calcul.js?v=db97ed05"></script>
-<script src="builds.js?v=93a36b28"></script>
-<script src="opti.js?v=864daa22"></script>
-<script src="inventaire-calcul.js?v=c802a505"></script>
-<script src="inventaire.js?v=3d4803d8"></script>
+<script src="builds.js?v=a5d56745"></script>
+<script src="opti.js?v=1adcd891"></script>
+<script src="inventaire-calcul.js?v=3b057626"></script>
+<script src="inventaire.js?v=ec52fcf6"></script>
 <script src="quetes-calcul.js?v=074a51f5"></script>
-<script src="quetes.js?v=568e1460"></script>
+<script src="quetes.js?v=8790533e"></script>
 <script src="accueil-calcul.js?v=e33d1d3d"></script>
-<script src="accueil.js?v=51f8927b"></script>
-<script src="data/nouveautes.js?v=fa7922d9"></script>
+<script src="accueil.js?v=14a7e60d"></script>
+<script src="data/nouveautes.js?v=e54d5784"></script>
 <script src="nouveautes.js?v=a65bc640"></script>
+<script src="trouvailles.js?v=64628239"></script>
 </body>
 </html>

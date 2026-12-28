@@ -34,6 +34,17 @@
     return h('li', { class: 'ligne agir' }, m ? med(m) : h('span', { class: 'rond', 'aria-hidden': 'true' }, sym(x.symbole === 'quete' ? 'rare' : 'atelier', '#ffc53d')), h('div', {}, h('strong', {}, x.titre), h('span', {}, x.texte)),
       h('a', { class: 'btn', href: x.href, 'data-f': `faire:${x.cle}`, onclick: () => { if (x.opti) window.OptiDonnees?.choisir(x.opti); if (x.choisir) preparerTravail(x.choisir); } }, x.bouton));
   }
+  // Sans extension : ce que le site sait déjà, et ce qu'elle ajoute.
+  function bienvenue() {
+    const c = window.Commun.donnees, butins = c.bestiaire.reduce((t, p) => t + p.butin.filter(Boolean).length, 0), nbGis = Object.values(window.Commun.gisements()).reduce((t, x) => t + x, 0);
+    const l = [['zaap', '#5b86f0', 'La carte du monde', `${(window.ZAAPS || []).length} zaaps, ${(window.VILLAGES || []).length} villages${nbGis ? ` et ${nbGis} gisements repérés` : ', les monstres et les ressources de chaque biome'}.`, 'index.html', 'Ouvrir la carte'],
+      ['patte', '#8fd6a4', 'Le bestiaire', `${c.bestiaire.length} monstres, où les trouver et ${butins} butins connus.`, '#bestiaire', 'Voir les monstres'],
+      ['atelier', '#ffc53d', 'Les recettes', `${c.recettes.length} recettes : runes, équipement, plats et fonderie.`, '#ateliers', 'Voir les recettes'],
+      ['sac', '#e0a458', 'Tous les objets', 'Leurs stats, leur effet et comment les avoir.', '#trouver', 'Chercher un objet'],
+      ['parchemin', '#ecd58a', 'Les quêtes', `${Object.keys(window.QUETES).length} quêtes et leurs récompenses.`, '#quetes', 'Voir les quêtes'],
+      ['bouclier', '#f0b9a4', 'Les builds', 'Monte un Moka imaginaire, compare l’équipement, partage-le.', '#builds', 'Créer un build']];
+    refaire($('ac-corps'), [h('h2', {}, 'Tout ce qu’on sait du jeu'), h('ul', { class: 'sans-puce' }, l.map(([code, coul, titre, texte, href, bouton]) => h('li', { class: 'ligne' }, h('span', { class: 'rond', 'aria-hidden': 'true' }, sym(code, coul)), h('div', {}, h('strong', {}, titre), h('span', { class: 'sous-texte' }, texte)), h('a', { class: 'btn', href, 'data-f': `bienvenue:${href}` }, bouton))))]);
+  }
   function afficherAccueil() {
     const t = maintenant(), p = piste(t), I = window.InventaireDonnees, O = window.OptiDonnees;
     const lignes = etats(t).map(({ m, e }) => ({ id: m.id, nom: m.nom, code: e.code, faim: m.faim ?? 0, meilleur: meilleurs(m) }));
@@ -44,6 +55,7 @@
     signature = s;
     ecrire($('t-accueil'), A.titre(etats(t).filter(({ e }) => ACTIFS.has(e.code)).length, prep.mokas.length));
     refaire($('ac-piste'), p.el ? [p.el] : []);
+    if (!prep.mokas.length && !contact && window.Commun) { bienvenue(); return; }
     if (!prep.mokas.length) { refaire($('ac-corps'), [h('div', { class: 'message' }, h('strong', {}, eq && !prep.manque('mokas') ? 'Le jeu n’indique aucun Moka sur ton compte.' : 'Ton équipe n’a pas encore été lue.'), AVEC_FILE || contact ? 'Ouvre le jeu et connecte-toi. Toujours rien ? Mets l’extension à jour. En attendant, tu peux ouvrir la Carte.' : 'Le site se remplit avec l’extension Chrome, sur ordinateur. Sans elle, tu peux déjà regarder la Carte.', !AVEC_FILE && !contact && h('p', {}, h('a', { class: 'btn p', href: 'installer.html' }, 'Installer l’extension')))]); return; }
     const vus = tout ? faire : faire.slice(0, 5), objet = (x) => h('li', { class: 'ligne' }, x.image(), h('div', {}, h('strong', {}, x.nom), h('span', { class: 'sous-texte' }, x.texte)), x.href ? h('a', { class: 'btn', href: x.href, 'data-f': `but:${x.cle}`, 'aria-label': `${x.bouton} : ${x.nom}`, onclick: x.geste ? (e) => { e.preventDefault(); x.geste(); } : null }, x.bouton) : '');
     refaire($('ac-corps'), [h('h2', {}, 'À toi de jouer'), vus.length ? h('ul', { class: 'sans-puce' }, vus.map(ligneFaire)) : h('p', { class: 'message' }, h('strong', {}, 'Rien ne presse.'), 'Rien à signaler dans ce qui a été lu.'),

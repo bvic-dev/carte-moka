@@ -38,7 +38,7 @@
   function pistes(o, { ateliers, inv, bestiaire, gisements = {}, biomes = {} }) {
     const l = [], stocks = Object.fromEntries(tab(inv?.ressources).map((r) => [r.id, r.nb]));
     const recette = tab(ateliers?.recettes).find((r) => r.id === o.id && (r.genre === o.genre || (o.genre === 'ressource' && r.genre === 'fonderie')));
-    if (recette) { const e = A.evaluer(recette, stocks); l.push(e.nb ? { quoi: 'fabriquer', nb: e.nb } : { quoi: 'manque', manques: e.manques, verrou: recette.verrou === true, fonderie: recette.genre === 'fonderie' }); }
+    if (recette) { const e = A.evaluer(recette, stocks); l.push(e.nb && !recette.pasApprise ? { quoi: 'fabriquer', nb: e.nb } : { quoi: 'manque', manques: e.manques, verrou: recette.verrou === true, ...(recette.pasApprise ? { pasApprise: true } : {}), fonderie: recette.genre === 'fonderie' }); }
     const miennes = new Set(tab(inv?.ventes).map((v) => v.ref));
     const offres = tab(inv?.marche?.offres).filter((v) => GENRE[v.genre] === o.genre && v.id === o.id && !miennes.has(v.ref)).map((v) => ({ v, p: prixPour(v.prix, inv.monnaies) })).filter((x) => x.p).sort((x, y) => y.p.ok - x.p.ok || x.p.n - y.p.n);
     if (offres.length) l.push({ quoi: 'marche', prix: offres[0].p, trajet: offres[0].v.trajet, nb: offres.length });

@@ -3,6 +3,7 @@
 (() => {
   const CLE_A = 'carte-moka-ateliers', { TYPES, stat, nomObjet, sansAccent, image } = window.Objets;
   const GENRES = [['tous', 'Tout'], ['equipement', 'Équipement'], ['rune', 'Runes'], ['sceau', 'Sceaux'], ['plat', 'Plats'], ['fonderie', 'Fonderie']];
+  // donnees : toutes les recettes connues du site, avec les miennes et mon stock par-dessus. donnees.sans : aucune lecture de mon jeu.
   let donnees = null, genre = 'tous', demande = 0, contactA = false, lanceurs = new Map();
 
   function nettoyer(a) {
@@ -15,7 +16,7 @@
   // Qui lâche quoi, d'après la copie du Bestiaire.
   function chargerLanceurs() {
     lanceurs = new Map();
-    try { for (const p of JSON.parse(localStorage.getItem('carte-moka-bestiaire')).pages) for (const o of p.butin || []) if (o?.genre === 'resource') (lanceurs.get(o.id) || lanceurs.set(o.id, []).get(o.id)).push(propre(window.MONSTRES, p.id) || { black_sheep: 'Mouton noir', armored_sheep: 'Mouton Maillé' }[p.id] || p.nom || lisible(p.id)); } catch { /* bestiaire pas encore lu */ }
+    try { for (const p of (window.Commun?.bestiaire(null) || JSON.parse(localStorage.getItem('carte-moka-bestiaire'))).pages) for (const o of p.butin || []) if (o?.genre === 'resource') (lanceurs.get(o.id) || lanceurs.set(o.id, []).get(o.id)).push(propre(window.MONSTRES, p.id) || { black_sheep: 'Mouton noir', armored_sheep: 'Mouton Maillé' }[p.id] || p.nom || lisible(p.id)); } catch { /* bestiaire pas encore lu */ }
   }
   const POUSSE = new Set(['ash_log', 'carrot', 'granit_block', 'iron_ore']);
   function ouTrouver(res) {
@@ -40,12 +41,13 @@
   function carteRecette({ r, e }) {
     const nom = nomObjet(r), [l1, l2] = resumeDe(r), p = r.genre === 'equipement' ? propre(donnees.possede, r.id) : null, stock = r.genre === 'fonderie' ? Number(propre(donnees.stocks, r.id)) || 0 : null;
     if (r.inconnu) return h('li', { class: 'recette inconnue' }, image(r.genre === 'rune' ? window.Objets.imageRune(r) : r.image, nom), h('h2', {}, nom), h('span', { class: 'combien' }, 'À apprendre'), h('span', { class: 'quoi' }, l1, l2 && h('br'), l2, p && h('br'), p && `Tu en as ${p.nb}${p.portes ? `, dont ${p.portes} porté${p.portes > 1 ? 's' : ''}` : ''}`));
-    return h('li', { class: `recette ${e.nb ? 'oui' : ''}` }, image(imageDe(r), nom, '', r.genre === 'fonderie' ? r.id : null), h('h2', {}, nom), h('span', { class: 'combien' }, r.verrou ? 'Verrouillé' : e.nb ? `×${e.nb * (r.donne || 1)}` : `${Math.floor(e.part * 100)} %`),
-      h('span', { class: 'quoi' }, l1, l2 && h('br'), l2, p && h('br'), p && `Tu en as ${p.nb}${p.portes ? `, dont ${p.portes} porté${p.portes > 1 ? 's' : ''}` : ''}`, stock != null && h('br'), stock != null && `En stock : ${stock}`),
-      h('ul', { 'aria-label': `Ingrédients de ${nom}` }, r.cout.map(([x, n]) => { const s = Number(propre(donnees.stocks, x)) || 0, m = nomObjet({ id: x }); return h('li', { class: s < n ? 'manque' : '' }, image(propre(donnees.images, x), m, '', x), h('span', {}, m), h('b', {}, `${s} / ${n}`), s < n && h('small', {}, `Manque ${n - s}. ${ouTrouver(x)}`, Object.values(window.RESSOURCES_BIOMES).some((v) => Object.values(v).flat().includes(x)) ? h('a', { href: `index.html#ressource=${x}` }, ' Voir sur la carte') : '')); })));
+    return h('li', { class: `recette ${e.nb ? 'oui' : ''}` }, image(imageDe(r), nom, '', r.genre === 'fonderie' ? r.id : null), h('h2', {}, nom), h('span', { class: 'combien' }, donnees.sans ? '' : r.pasApprise ? 'Pas apprise' : r.verrou ? 'Verrouillé' : e.nb ? `×${e.nb * (r.donne || 1)}` : `${Math.floor(e.part * 100)} %`),
+      h('span', { class: 'quoi' }, l1, l2 && h('br'), l2, p && h('br'), p && `Tu en as ${p.nb}${p.portes ? `, dont ${p.portes} porté${p.portes > 1 ? 's' : ''}` : ''}`, !donnees.sans && stock != null && h('br'), !donnees.sans && stock != null && `En stock : ${stock}`),
+      h('ul', { 'aria-label': `Ingrédients de ${nom}` }, r.cout.map(([x, n]) => { const s = Number(propre(donnees.stocks, x)) || 0, m = nomObjet({ id: x }); return h('li', { class: s < n && !donnees.sans ? 'manque' : '' }, image(propre(donnees.images, x), m, '', x), h('span', {}, m), h('b', {}, donnees.sans ? `×${n}` : `${s} / ${n}`), s < n && h('small', {}, `${donnees.sans ? '' : `Manque ${n - s}. `}${ouTrouver(x)}`, Object.values(window.RESSOURCES_BIOMES).some((v) => Object.values(v).flat().includes(x)) ? h('a', { href: `index.html#ressource=${x}` }, ' Voir sur la carte') : '')); })));
   }
   function totauxDe(tous) {
-    const l = [['equipement', 'équipements', ''], ['rune', 'runes', ' à l’atelier']].filter(([g]) => donnees.totaux[g] > 0).map(([g, n, ou]) => `${tous.filter((x) => x.r.genre === g).length} ${n} sur ${donnees.totaux[g]}${ou}`);
+    if (donnees.sans) return '';
+    const l = [['equipement', 'équipements', ''], ['rune', 'runes', ' à l’atelier']].filter(([g]) => donnees.totaux[g] > 0).map(([g, n, ou]) => `${tous.filter((x) => x.r.genre === g && !x.r.pasApprise).length} ${n} sur ${donnees.totaux[g]}${ou}`);
     return l.length ? ` Recettes connues : ${l.join(', ')}.` : '';
   }
   function afficherAteliers() {
@@ -54,19 +56,20 @@
       ecrire($('a-age'), ''); $('a-note').hidden = true; $('a-liste').replaceChildren();
       return;
     }
-    const tous = donnees.recettes.map((r) => ({ r, e: AteliersCalcul.evaluer(r, donnees.stocks) })), n = tous.filter((x) => x.e.nb).length;
-    ecrire($('a-resume'), `${n} recette${n > 1 ? 's' : ''} fabricable${n > 1 ? 's' : ''} maintenant, sur ${tous.length} apprise${tous.length > 1 ? 's' : ''}.${totauxDe(tous)}`);
-    for (const b of $('a-genres').children) { const g = b.dataset.g, k = tous.filter((x) => (g === 'tous' || x.r.genre === g) && x.e.nb).length; ecrire(b, `${GENRES.find(([x]) => x === g)[1]} ${k}`); b.setAttribute('aria-pressed', g === genre); }
+    const tous = donnees.recettes.map((r) => ({ r, e: donnees.sans || r.pasApprise ? { ...AteliersCalcul.evaluer(r, donnees.stocks), nb: 0 } : AteliersCalcul.evaluer(r, donnees.stocks) })), n = tous.filter((x) => x.e.nb).length, sues = tous.filter((x) => !x.r.pasApprise).length;
+    $('a-faisable').closest('label').hidden = !!donnees.sans;
+    ecrire($('a-resume'), donnees.sans ? `${tous.length} recettes, avec leurs ingrédients et où les trouver.` : `${n} recette${n > 1 ? 's' : ''} fabricable${n > 1 ? 's' : ''} maintenant, sur ${sues} apprise${sues > 1 ? 's' : ''}.${totauxDe(tous)}`);
+    for (const b of $('a-genres').children) { const g = b.dataset.g, k = tous.filter((x) => (g === 'tous' || x.r.genre === g) && (donnees.sans || x.e.nb)).length; ecrire(b, `${GENRES.find(([x]) => x === g)[1]} ${k}`); b.setAttribute('aria-pressed', g === genre); }
     const q = sansAccent($('a-q').value.trim());
     const avec = $('a-inconnus').checked && !$('a-faisable').checked;
     $('a-inconnus-choix').hidden = !donnees.inconnus.length;
-    const l = [...tous, ...(avec ? donnees.inconnus.map((r) => ({ r, e: { nb: 0, part: 0, manques: [] } })) : [])].filter(({ r, e }) => (genre === 'tous' || r.genre === genre) && (!$('a-faisable').checked || e.nb) && (!q || [nomObjet(r), ...resumeDe(r), ...r.cout.map(([x]) => nomObjet({ id: x }))].some((x) => sansAccent(x).includes(q)))).sort((a, b) => !!a.r.inconnu - !!b.r.inconnu || AteliersCalcul.comparer(a, b) || nomObjet(a.r).localeCompare(nomObjet(b.r), 'fr'));
+    const l = [...tous, ...(avec ? donnees.inconnus.map((r) => ({ r, e: { nb: 0, part: 0, manques: [] } })) : [])].filter(({ r, e }) => (genre === 'tous' || r.genre === genre) && (!$('a-faisable').checked || e.nb) && (!q || [nomObjet(r), ...resumeDe(r), ...r.cout.map(([x]) => nomObjet({ id: x }))].some((x) => sansAccent(x).includes(q)))).sort((a, b) => !!a.r.inconnu - !!b.r.inconnu || !!a.r.pasApprise - !!b.r.pasApprise || AteliersCalcul.comparer(a, b) || nomObjet(a.r).localeCompare(nomObjet(b.r), 'fr'));
     $('a-liste').replaceChildren(...(l.length ? l.map(carteRecette) : [h('li', { class: 'note' }, 'Aucune recette ne correspond.')]));
     $('a-note').hidden = false;
     age();
   }
   function age() {
-    if (!donnees) return;
+    if (!donnees || donnees.sans) return;
     ecrire($('a-age'), direAge(donnees.le, donnees.erreur));
   }
   function demander(force) {
@@ -77,7 +80,7 @@
   function recevoir(a, garder) {
     const v = nettoyer(a);
     if (!v || (donnees && v.le < donnees.le)) return;
-    donnees = v;
+    donnees = nettoyer(window.Commun?.ateliers(v) || v);
     if (garder) try { localStorage.setItem(CLE_A, JSON.stringify(a)); } catch { /* copie facultative */ }
     afficherAteliers();
   }
@@ -95,6 +98,7 @@
   document.addEventListener('visibilitychange', () => demander());
   setInterval(() => { age(); demander(); }, 15000);
   chargerLanceurs();
+  { const c = window.Commun?.ateliers(null); if (c) donnees = { ...nettoyer(c), sans: true }; }
   try { recevoir(JSON.parse(localStorage.getItem(CLE_A))); } catch { /* pas de copie */ }
   afficherAteliers();
   for (const ms of [0, 1500]) setTimeout(() => { if (!contactA) { demande = 0; demander(); } }, ms);

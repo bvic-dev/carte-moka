@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carte des récoltes de Moka Online</title>
 <meta name="description" content="Carte interactive des gisements, arbres et plantes à récolter dans Moka Online. Site de fan non officiel.">
-<link rel="stylesheet" href="style.css?v=e299ae71">
+<link rel="stylesheet" href="style.css?v=e349a9e9">
 <link rel="stylesheet" href="menu.css?v=f25c2b10">
 </head>
 <body>
@@ -26,16 +26,17 @@
     <summary>Lieux et ressources <span id="total"></span></summary>
     <div class="tout"><button type="button" id="tout">Tout afficher</button><button type="button" id="rien">Tout masquer</button></div>
     <div id="liste"></div>
+    <div id="sans-gisement" hidden><strong>Où sont les gisements ?</strong><p>Ils changent de place, donc la carte ne les affiche pas pour tout le monde. Avec l’extension, elle repère ceux de chaque map où tu passes et les enregistre dans ton navigateur, rien que pour toi.</p><p><a href="installer.html">Installer l’extension</a>, ou regarde « Ressources par zone » pour savoir où chercher.</p></div>
   </details>
   <div id="arrete" hidden><span></span><button type="button" id="reprendre" class="principal">Reprendre</button><button type="button" id="oublier">Oublier</button></div>
-  <fieldset class="zones">
+  <fieldset class="zones" hidden>
     <legend>Zone à scanner</legend>
     <button type="button" id="choix-biome" aria-pressed="false">Choisir des biomes</button>
     <button type="button" id="selection" aria-pressed="false">Tracer un rectangle</button>
     <button type="button" id="tout-scanner">Tout scanner</button>
   </fieldset>
   <details id="chasse">
-    <summary>Zaaps trouvés <span id="chasse-n"></span></summary>
+    <summary>Zaaps <span id="chasse-n"></span></summary>
     <ul id="chasse-liste"></ul>
   </details>
   <details id="convois" open hidden>
@@ -67,7 +68,7 @@
     <p id="attente"></p>
   </section>
   <p class="credit">Site de fan non officiel. Moka Online appartient à ses créateurs.</p>
-  <p class="credit"><a href="nouveautes.html">Nouveautés</a></p>
+  <p class="credit"><a href="nouveautes.html">Nouveautés</a> <a href="aider.html">Aider le site</a></p>
   <p class="credit"><a href="installer.html">Installer l’extension</a></p>
 </aside>
 
@@ -136,10 +137,13 @@
 <script src="data/noms.js?v=dab535ca"></script>
 <script src="data/gisements.js?v=f0427170"></script>
 <script src="menu.js?v=023e7c38"></script>
-<script src="equipe-calcul.js?v=7dddc4ec"></script>
+<script src="equipe-calcul.js?v=79895145"></script>
 <script src="portraits.js?v=3bec081b"></script>
 <script src="sauvegarde.js?v=0f0d4761"></script>
-<script src="app.js?v=71ffb851"></script>
+<script src="data/commun.js?v=f0b40b71"></script>
+<script src="commun-calcul.js?v=55d5e148"></script>
+<script src="commun.js?v=6a6ee7a9"></script>
+<script src="app.js?v=61faaf5e"></script>
 <script src="carte-mokas.js?v=3b8d7e97"></script>
 </body>
 </html>

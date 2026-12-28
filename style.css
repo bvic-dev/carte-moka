@@ -38,6 +38,7 @@ summary{cursor:pointer;font-weight:700;margin-top:14px}
 #total{font-weight:400;color:var(--doux)}
 .tout{display:flex;gap:6px;margin:10px 0 2px}
 .tout button{padding:4px 9px;font-size:13px}
+.zones[hidden]{display:none!important}
 .zones{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .zones legend{margin-bottom:6px;font-size:15px;font-weight:700;color:var(--encre)}
 #selection,#choix-biome{flex:1 1 auto;padding-inline:8px}
@@ -157,3 +158,6 @@ dialog label>*{margin-top:4px;font-weight:400}
  #panneau:not(:has(details[open])) :is(#edition,.credit){display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}#moi::after{animation:none}}
+.credit a{color:inherit;margin-right:8px}
+#sans-gisement{margin-top:12px;padding:10px 12px;border-radius:8px;background:#e6eff1;font-size:14px}
+#sans-gisement p{margin:4px 0 0}#sans-gisement a{color:inherit;font-weight:700}

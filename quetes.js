@@ -47,8 +47,19 @@
     const [nom, texte] = propre(window.CHRONIQUES, a.code) || [maj1(lisible(a.code)), ''], fini = a.etat === 'completed';
     return h('li', { class: 'quete' }, h('div', { class: 'q-tete' }, h('h3', {}, nom), h('span', { class: `q-etat ${fini ? 'ok' : ''}` }, fini ? 'Terminée' : a.etat === 'locked' ? 'Verrouillée' : 'En cours')), fini ? '' : h('p', {}, texte), h('ul', { class: 'q-jauges' }, a.objectifs.map((o) => jauge(`${propre(window.OBJECTIFS_CHRONIQUES, o.code) || maj1(lisible(o.code))} (toi : ${o.moi})`, o.a, o.sur))));
   }
+  // Sans lecture du jeu : toutes les quêtes connues, avec leurs récompenses quand quelqu'un les a eues.
+  function catalogue() {
+    const codes = Object.keys(window.QUETES), recus = window.Commun?.donnees.gains || {};
+    ecrire($('q-resume'), `${codes.length} quêtes connues, avec leurs récompenses.`);
+    $('q-avance').hidden = true;
+    const carte = (code) => { const x = propre(HISTOIRE, code), c = x && cellules.get(x.cell); return h('li', { class: 'quete' }, h('h3', {}, titreDe(code)), h('p', {}, texteDe(code)), c ? h('p', { class: 'q-astuce' }, h('b', {}, `Parle à ${x.qui}`), `, ${window.BIOMES[c.b]?.[0] || lisible(c.b)}, map ${c.c.map(Math.round).join(', ')}.`) : '', gains((propre(recus, code) || []).map((g) => ({ ...g, genre: g.genre || '' }))), c ? h('p', { class: 'q-liens' }, lienCarte(x.cell, `Voir ${x.qui} sur la carte`)) : ''); };
+    const histoire = codes.filter((c) => propre(HISTOIRE, c)), autres = codes.filter((c) => !propre(HISTOIRE, c));
+    const bloc = (titre, l) => h('section', { class: 'panneau' }, h('h2', {}, titre), h('ul', { class: 'q-liste' }, l.map(carte)));
+    refaire($('q-corps'), [bloc('Données par un personnage', histoire), bloc('Dans le journal', autres)]);
+    ageQ();
+  }
   function afficherQuetes() {
-    if (!donnees?.journal) { ecrire($('q-resume'), ATTENTE_JEU); $('q-avance').hidden = true; $('q-corps').replaceChildren(); ageQ(); return; }
+    if (!donnees?.journal) { catalogue(); return; }
     const t = Q.classer(donnees.journal, Object.keys(window.QUETES), Object.keys(HISTOIRE)), reste = t.total - t.finies.length;
     ecrire($('q-resume'), reste ? `${t.finies.length} quête${t.finies.length > 1 ? 's finies' : ' finie'} sur ${t.total}. Il en reste ${reste}.` : `Les ${t.total} quêtes connues sont finies.`);
     $('q-avance').hidden = false; $('q-avance').firstElementChild.style.width = `${100 * t.finies.length / t.total}%`;
