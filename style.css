@@ -59,8 +59,12 @@ summary{cursor:pointer;font-weight:700;margin-top:14px}
 #faune{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .groupe{position:absolute;left:0;top:0;width:max-content;display:flex;gap:1px;padding:2px 5px;border-radius:14px;background:#f7fbfbe6;box-shadow:0 0 0 1px #14303a80;pointer-events:auto;font-size:12px;font-weight:600}
 .groupe{z-index:1}
+.groupe{flex-direction:column;align-items:center}
+.groupe span{display:flex;gap:1px}
+.groupe .pousses{gap:2px;padding:1px 0}
+.groupe .pousses svg{width:15px;height:15px;overflow:visible}
 .groupe .portrait{width:22px;height:22px}
-.groupe.petit{padding:1px 3px;gap:0}.groupe.petit .portrait{width:14px;height:14px}
+.groupe.petit{padding:1px 3px;gap:0}.groupe.petit .portrait{width:14px;height:14px}.groupe.petit .pousses svg{width:9px;height:9px}
 .groupe:hover{background:#fff;z-index:2}
 .portrait{display:inline-block;width:26px;height:26px;object-fit:contain;flex:none}
 :is(#zones-monstres,#zones-ressources) ul{list-style:none;margin:6px 0 0;padding:0}

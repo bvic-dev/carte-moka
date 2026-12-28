@@ -1,6 +1,9 @@
 // Nouveautés du site, la plus récente en premier. À compléter à chaque mise en ligne qui change quelque chose pour les joueurs.
 // id : augmente de 1 à chaque fois. extension : numéro de version, seulement si l'extension est à remettre à jour.
 window.NOUVEAUTES = [
+  { id: 9, date: '2026-12-28', titre: 'Les ressources de chaque biome sur la carte', points: [
+    'Une nouvelle case dans « Lieux et ressources » montre ce qui se récolte dans chaque biome. Clique sur une bulle pour le détail.',
+  ] },
   { id: 8, date: '2026-12-28', titre: 'Une carte plus lisible, des onglets plus clairs', points: [
     'Les monstres ne cachent plus les zaaps, les villages et les gisements : leur bulle se place à côté.',
     'Seuls les monstres propres à un biome sont dessinés. Le Mouton Maudit et le Gardien du Pâturage vivent partout ailleurs.',
