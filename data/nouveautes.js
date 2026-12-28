@@ -1,6 +1,9 @@
 // Nouveautés du site, la plus récente en premier. À compléter à chaque mise en ligne qui change quelque chose pour les joueurs.
 // id : augmente de 1 à chaque fois. extension : numéro de version, seulement si l'extension est à remettre à jour.
 window.NOUVEAUTES = [
+  { id: 5, date: '2026-12-28', titre: 'Grandes récoltes de nouveau visibles', points: [
+    'Au-delà de 40 unités, les symboles disparaissaient de la piste d’un Moka. Ils sont maintenant regroupés : « un symbole = 2 unités ».',
+  ] },
   { id: 4, date: '2026-12-26', titre: 'Le premier chapitre dans Quêtes', points: [
     'La nouvelle quête du jeu est affichée en français, avec ses six parcours : tu vois tout de suite celui qui n’est pas fini.',
     'Les effets des runes reprennent les nouveaux textes du jeu, plus clairs.',

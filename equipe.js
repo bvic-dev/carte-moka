@@ -273,8 +273,8 @@ const aPiste = (e) => ACTIFS.has(e.code) && e.p != null;
 function piste(m, e) {
   const { a } = e, carte = a.genre === 'carte', r = propre(window.RESSOURCES, a.res);
   const [sorte, coul] = { cuisine: ['cooking', METIERS.cooking[1]], atelier: ['fonderie', BATS.smelter[4]], chantier: ['atelier', '#d9b32b'] }[a.genre] || [r?.metier || a.metier, r?.couleur || '#c5d6d9'];
-  // Un symbole par unité, là où elle sera obtenue. --e : place disponible pour chacun.
-  const xs = C.unites(a), place = Math.min(1, ...xs.slice(1).map((x, i) => x - xs[i]));
+  // Un symbole par unité, ou par groupe s'il y en a trop, là où elle sera obtenue. --e : place disponible pour chacun.
+  const { xs } = C.reperes(a), place = Math.min(1, ...xs.slice(1).map((x, i) => x - xs[i]));
   return h('div', { class: 'piste', role: 'img', style: { '--e': place, '--b': carte && a.lieu ? biomeDe(a.lieu.biome)[1] : '#d9cdb8' } }, h('i'), h('b'),
     sym('village', '#fff', '', { '--x': 0 }), carte && sym('village', '#fff', '', { '--x': 1 }),
     xs.map((x) => { const s = sym(sorte, coul, 'fruit', { '--x': x }); s.dataset.x = x; return s; }), med(m));
@@ -291,7 +291,8 @@ const CLASSES = { libre: 'libre', verifier: 'termine', relancer: 'termine', faim
 function ligne(m, e) {
   const x = {}, faim = m.faim >= C.FAIM_SIGNALEE && e.code !== 'faim';
   if (aPiste(e)) x.piste = piste(m, e);
-  const texte = ACTIFS.has(e.code) ? h('small', { class: 'num' }, x.q = h('span'), x.etape = h('span')) : x.phrase = h('p');
+  const par = x.piste ? C.reperes(e.a).par : 1;
+  const texte = ACTIFS.has(e.code) ? h('small', { class: 'num' }, h('span', {}, x.q = h('span'), par > 1 ? `, un symbole = ${par} unités` : ''), x.etape = h('span')) : x.phrase = h('p');
   x.li = h('li', { class: `l ${CLASSES[e.code] || e.code}` }, med(m),
     h('div', {}, boutonNom(m), h('span', { class: 'quoi' }, ou(e, m)), faim && h('span', { class: 'quoi faim' }, `Affamé : faim ${m.faim} sur 100`)),
     h('div', { class: 'trajet' }, x.piste, texte),

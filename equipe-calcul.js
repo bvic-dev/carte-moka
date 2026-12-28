@@ -328,26 +328,31 @@
   }
 
   // Position, de 0 à 1 sur le trajet, de chaque unité récoltée ou fabriquée pendant cette tâche. Vide si le rendement est inconnu.
-  const MAX_REPERES = 40; // au-delà, les symboles se toucheraient
+  const MAX_REPERES = 40, MAX_UNITES = 2000; // au-delà de 40, les symboles se toucheraient ; 2000 protège d'un rendement absurde
   function unites(a) {
     const l = [];
     if (a.genre === 'carte') {
       const n = Math.floor(a.total || 0);
-      if (n <= MAX_REPERES) for (let k = 1; k <= n; k++) l.push(0.2 + (0.6 * k) / n);
+      if (n <= MAX_UNITES) for (let k = 1; k <= n; k++) l.push(0.2 + (0.6 * k) / n);
     } else if (a.genre === 'base' && a.cible && a.debut != null && a.pas && a.part) {
       // Son propre rythme, calé sur la prochaine unité du gisement.
       const pas = a.pas / a.part, avant = Math.floor((a.prochaine - a.debut) / pas);
-      for (let u = a.prochaine - avant * pas; u <= a.fin + 1 && l.length <= MAX_REPERES; u += pas) l.push(part(u, a.debut, a.finService));
+      for (let u = a.prochaine - avant * pas; u <= a.fin + 1 && l.length <= MAX_UNITES; u += pas) l.push(part(u, a.debut, a.finService));
     } else if (a.genre === 'atelier' && a.duree && a.fin != null) {
       const debut = a.fin - a.duree;
       for (const p of a.produits) {
         if (!p.taux) continue;
         const cycle = 36e5 / p.taux, zero = p.lu - p.avance * cycle;
         // Une fabrication commencée avec la session n'est pas une unité finie : marge de 2 % pour les arrondis.
-        for (let u = zero + (Math.floor((debut - zero) / cycle + 0.02) + 1) * cycle; u <= a.fin && l.length <= MAX_REPERES; u += cycle) l.push(part(u, debut, a.fin));
+        for (let u = zero + (Math.floor((debut - zero) / cycle + 0.02) + 1) * cycle; u <= a.fin && l.length <= MAX_UNITES; u += cycle) l.push(part(u, debut, a.fin));
       }
     } else if (a.genre === 'cuisine' || a.genre === 'chantier') l.push(1);
-    return l.length > MAX_REPERES ? [] : l.sort((x, y) => x - y);
+    return l.length > MAX_UNITES ? [] : l.sort((x, y) => x - y);
+  }
+  // Symboles à dessiner : { xs, par }. Trop d'unités : un symbole en vaut plusieurs, à la place de la dernière de son groupe.
+  function reperes(a) {
+    const l = unites(a), par = Math.max(1, Math.ceil(l.length / MAX_REPERES));
+    return { xs: l.filter((_, i) => (i + 1) % par === 0 || i === l.length - 1), par };
   }
 
   // Ce qui réclame le joueur d'abord, puis les libres, puis les prochains à finir.
@@ -369,7 +374,7 @@
   // Marge de 12 s : une fin recalculée bouge un peu, mais deux plats qui se suivent ont au moins 15 s d'écart.
   const prochaineRelance = (l, faites) => l.find((x) => !(Math.abs((faites.get(x.cle) ?? -Infinity) - x.le) < 12000)) || null;
 
-  const api = { PARTIES, STATS, METIERS, PALIERS, FAIM_SIGNALEE, nombre, texte, lireDate, nettoyer, paliersDe, avance, roleDe, preparer, etat, unites, estLibre, rang, comparer, echeances, prochaineRelance };
+  const api = { PARTIES, STATS, METIERS, PALIERS, FAIM_SIGNALEE, nombre, texte, lireDate, nettoyer, paliersDe, avance, roleDe, preparer, etat, unites, reperes, estLibre, rang, comparer, echeances, prochaineRelance };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else globalThis.EquipeCalcul = api;
 })();

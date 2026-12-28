@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Carte Moka",
-  "version": "1.30.2",
+  "version": "1.30.3",
   "description": "Lit Moka Online pour remplir ta carte, et te guide sans jouer à ta place. Extension de fan non officielle.",
   "permissions": [
     "storage"
