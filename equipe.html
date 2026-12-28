@@ -8,14 +8,14 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="equipe.css?v=e0339a64">
 <link rel="stylesheet" href="menu.css?v=f25c2b10">
-<link rel="stylesheet" href="socle.css?v=e5e107cc">
+<link rel="stylesheet" href="socle.css?v=aef5c8da">
 <link rel="stylesheet" href="accueil.css?v=27d8a7ff">
 <link rel="stylesheet" href="bestiaire.css?v=43719fb2">
 <link rel="stylesheet" href="ateliers.css?v=084ce670">
 <link rel="stylesheet" href="opti.css?v=b33526ee">
 <link rel="stylesheet" href="builds.css?v=638a0f35">
 <link rel="stylesheet" href="inventaire.css?v=c2798924">
-<link rel="stylesheet" href="quetes.css?v=dbc94adf">
+<link rel="stylesheet" href="quetes.css?v=2ad40616">
 </head>
 <body>
 <nav id="menu" aria-label="Menu du site"></nav>
@@ -98,6 +98,7 @@
     <section class="panneau" aria-label="Fabriquer">
       <div id="a-outils" class="barre-outils">
         <div class="choix" role="group" aria-label="Type d’objet" id="a-genres"></div>
+        <div class="choix emplacements" role="group" aria-label="Emplacement" id="a-types" hidden></div>
         <input class="champ" id="a-q" type="search" placeholder="Bottes, laine, Force" aria-label="Chercher un objet, un ingrédient ou une stat" autocomplete="off">
         <label class="case-a"><input type="checkbox" id="a-faisable">Fabricables maintenant</label>
         <label class="case-a" id="a-inconnus-choix" hidden><input type="checkbox" id="a-inconnus" checked>Avec les recettes à apprendre</label>
@@ -147,6 +148,7 @@
       <div class="feuille">
         <div class="barre-outils">
           <div class="filtres" role="group" aria-label="Type d’objet" id="i-genres"></div>
+          <div class="filtres emplacements" role="group" aria-label="Emplacement" id="i-types" hidden></div>
           <input id="i-q" class="champ" type="search" placeholder="Nom ou stat" aria-label="Chercher un objet" autocomplete="off">
         </div>
         <ul id="i-avance" aria-label="Objets déjà eus"></ul>
@@ -174,11 +176,11 @@
 <footer id="mention">Site de fan non officiel. Moka Online appartient à ses créateurs.</footer>
 
 <script src="data/carte.js?v=b1655062"></script>
-<script src="data/noms.js?v=dab535ca"></script>
+<script src="data/noms.js?v=5a7ef9da"></script>
 <script src="data/prerequis.js?v=1de0494d"></script>
 <script src="prerequis-calcul.js?v=b7c9b5d1"></script>
 <script src="data/catalogue.js?v=ab7baeda"></script>
-<script src="data/quetes.js?v=3048de29"></script>
+<script src="data/quetes.js?v=361c6deb"></script>
 <script src="data/commun.js?v=f0b40b71"></script>
 <script src="commun-calcul.js?v=55d5e148"></script>
 <script src="commun.js?v=6a6ee7a9"></script>
@@ -187,21 +189,21 @@
 <script src="portraits.js?v=3bec081b"></script>
 <script src="equipe.js?v=7f30c46b"></script>
 <script src="prerequis.js?v=0e632bf5"></script>
-<script src="objets.js?v=37b024c4"></script>
-<script src="bestiaire.js?v=70f733e7"></script>
+<script src="objets.js?v=9d954cc6"></script>
+<script src="bestiaire.js?v=ca704776"></script>
 <script src="ateliers-calcul.js?v=561f3cc3"></script>
-<script src="ateliers.js?v=e1c0c15a"></script>
+<script src="ateliers.js?v=88993a9f"></script>
 <script src="opti-calcul.js?v=af2ae25a"></script>
 <script src="builds-calcul.js?v=db97ed05"></script>
 <script src="builds.js?v=a5d56745"></script>
 <script src="opti.js?v=1adcd891"></script>
 <script src="inventaire-calcul.js?v=3b057626"></script>
-<script src="inventaire.js?v=ec52fcf6"></script>
+<script src="inventaire.js?v=62e0e7bf"></script>
 <script src="quetes-calcul.js?v=074a51f5"></script>
-<script src="quetes.js?v=8790533e"></script>
+<script src="quetes.js?v=d8109575"></script>
 <script src="accueil-calcul.js?v=e33d1d3d"></script>
 <script src="accueil.js?v=14a7e60d"></script>
-<script src="data/nouveautes.js?v=790762b5"></script>
+<script src="data/nouveautes.js?v=959a6d27"></script>
 <script src="nouveautes.js?v=a65bc640"></script>
 <script src="trouvailles.js?v=64628239"></script>
 </body>

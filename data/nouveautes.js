@@ -1,6 +1,12 @@
 // Nouveautés du site, la plus récente en premier. À compléter à chaque mise en ligne qui change quelque chose pour les joueurs.
 // id : augmente de 1 à chaque fois. extension : numéro de version, seulement si l'extension est à remettre à jour.
 window.NOUVEAUTES = [
+  { id: 11, date: '2026-12-28', titre: 'Casques, anneaux, bottes : trie ton équipement', points: [
+    'Dans « Recettes » et « À trouver », choisis « Équipement » : une rangée de boutons garde seulement les casques, les anneaux, les bottes…',
+    'Odette, Archibald et le Berger ont leur portrait dans les quêtes.',
+    'Bestiaire : le Mouton Maillé et le Berger du Pâturage sont bien rangés dans leur donjon, Les Pâturages Silencieux.',
+    'Deux idées venues de vous, merci !',
+  ] },
   { id: 10, date: '2026-12-28', titre: 'Une bulle pour chaque biome, à sa couleur', points: [
     'Les bulles de la carte prennent la couleur de leur biome : on voit tout de suite lequel elles décrivent. Passe la souris dessus : le biome s’allume.',
     'Tous les biomes montrent leurs monstres, même ceux où vivent seulement le Mouton Maudit et le Gardien du Pâturage.',

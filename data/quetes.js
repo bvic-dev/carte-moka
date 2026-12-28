@@ -140,6 +140,8 @@ window.QUETES_HISTOIRE = {
   q_odette: { qui: 'Odette', cell: 'd37d208d-281d-5342-9f6e-aa35b6c520f6' },
   q_archibald: { qui: 'Archibald', cell: 'ad78d8cb-a992-5002-9b02-2a85c80e523b', arbres: 31, rune: 'echo_step' },
 };
+// Portrait du personnage au cœur de la quête : première case de la planche « dialogues » du jeu.
+window.PORTRAITS_QUETES = { q_odette: 'odette', q_archibald: 'archibald', q_pasture_final: 'pasture-shepherd' };
 // Gains qui ne sont ni des ressources ni des runes.
 window.GAINS_QUETES = {
   six_lights: "Aura : Les six lueurs",

@@ -7,6 +7,15 @@
   const OU = { rune_recipes: ['equipe.html#ateliers', 'Voir les recettes'], meal_recipes: ['equipe.html#ateliers', 'Voir les recettes'], equipment_crafted: ['equipe.html#ateliers', 'Voir les recettes'], charcoal: ['equipe.html#ateliers', 'Voir les recettes'], iron_ingot: ['equipe.html#ateliers', 'Voir les recettes'], species: ['equipe.html#bestiaire', 'Voir le Bestiaire'], wins: ['equipe.html#bestiaire', 'Voir le Bestiaire'], monster_win: ['equipe.html#bestiaire', 'Voir le Bestiaire'], listings: ['equipe.html#marche', 'Voir le Marché'], delivered: ['equipe.html#marche', 'Voir le Marché'], moka_level: ['equipe.html#mokas', 'Voir les Mokas'], equipped: ['equipe.html#opti', 'Voir les conseils'], farm_level: ['equipe.html#metiers', 'Voir les Métiers'], harvest_types: ['equipe.html#metiers', 'Voir les Métiers'], flax: ['index.html', 'Voir la Carte'], wild_types: ['index.html', 'Voir la Carte'], cells: ['index.html', 'Voir la Carte'], biomes: ['index.html', 'Voir la Carte'], meadow_cells: ['index.html', 'Voir la Carte'], echo_trees: ['index.html', 'Voir la Carte'] };
   let donnees = null, demande = 0, contactQ = false;
   const titreDe = (code, nom) => propre(window.QUETES, code)?.[0] || nom || maj1(lisible(code.replace(/^q_/, ''))), texteDe = (code) => propre(window.QUETES, code)?.[1] || '';
+  // Le personnage de la quête, posé sur sa carte. Sans connexion au jeu, la carte reste comme avant.
+  function avecPortrait(li, code) {
+    const p = propre(window.PORTRAITS_QUETES, code);
+    if (!p) return li;
+    const i = h('img', { src: `https://mokaonline.com/assets/dialogues/${p}.webp`, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }), s = h('span', { class: 'q-pnj', 'aria-hidden': 'true' }, i);
+    i.onerror = () => { s.remove(); li.classList.remove('avec-pnj'); };
+    li.classList.add('avec-pnj'); li.prepend(s);
+    return li;
+  }
   const lienCarte = (cell, texte) => { const c = cellules.get(cell); return c ? h('a', { class: 'q-lien', href: `index.html#${c.c.map(Math.round).join(',')}` }, texte) : ''; };
   const jauge = (nom, a, sur, fini) => h('li', { class: fini || a >= sur ? 'fait' : '' }, h('span', {}, nom), h('b', { class: 'num' }, `${Math.min(a, sur)} / ${sur}`), h('div', { class: 'barre', 'aria-hidden': 'true' }, h('i', { style: { width: `${sur ? Math.min(100, 100 * a / sur) : 0}%` } })));
 
@@ -27,9 +36,9 @@
   }
   function carteActive(q) {
     const prete = Q.prete(q), histoire = propre(HISTOIRE, q.code), ou = OU[q.objectifs.find((o) => !o.fini)?.code];
-    return h('li', { class: `quete ${prete ? 'prete' : ''}` }, h('div', { class: 'q-tete' }, h('h3', {}, titreDe(q.code, q.nom)), h('span', { class: 'q-etat' }, prete ? (histoire ? `Retourne voir ${histoire.qui}` : 'Récompense à prendre') : propre(window.ETATS_QUETES, q.etat) || 'En cours')), h('p', {}, texteDe(q.code)),
+    return avecPortrait(h('li', { class: `quete ${prete ? 'prete' : ''}` }, h('div', { class: 'q-tete' }, h('h3', {}, titreDe(q.code, q.nom)), h('span', { class: 'q-etat' }, prete ? (histoire ? `Retourne voir ${histoire.qui}` : 'Récompense à prendre') : propre(window.ETATS_QUETES, q.etat) || 'En cours')), h('p', {}, texteDe(q.code)),
       q.code === 'q_archibald' ? progresArbres(q) : h('ul', { class: 'q-jauges' }, q.objectifs.map((o) => jauge(propre(window.OBJECTIFS_QUETES, o.code) || maj1(lisible(o.code)), o.a, o.sur, o.fini)), q.besoins.filter((b) => b.id).map((b) => jauge(nomObjet({ id: b.id }), b.a, b.sur))),
-      prete ? '' : astuce(q), gains(q.gains), h('p', { class: 'q-liens' }, histoire ? lienCarte(histoire.cell, `Voir ${histoire.qui} sur la carte`) : ou && !prete ? h('a', { class: 'q-lien', href: ou[0] }, ou[1]) : ''));
+      prete ? '' : astuce(q), gains(q.gains), h('p', { class: 'q-liens' }, histoire ? lienCarte(histoire.cell, `Voir ${histoire.qui} sur la carte`) : ou && !prete ? h('a', { class: 'q-lien', href: ou[0] }, ou[1]) : '')), q.code);
   }
   function progresArbres(q) {
     const z = donnees.arbres && Q.arbres(BIOMES_JEU, donnees.arbres, (c) => cellules.get(c)?.b);
@@ -39,9 +48,9 @@
   }
   function carteHistoire(code) {
     const x = HISTOIRE[code], arch = code === 'q_archibald', z = arch && donnees.arbres && Q.arbres(BIOMES_JEU, donnees.arbres, (c) => cellules.get(c)?.b), pret = z && !z.manquants.length, c = cellules.get(x.cell), zaap = donnees.arbres?.some((a) => a.cell === x.cell);
-    return h('li', { class: 'quete prete' }, h('div', { class: 'q-tete' }, h('h3', {}, titreDe(code)), h('span', { class: 'q-etat' }, 'Pas encore commencée')), h('p', {}, texteDe(code)), arch ? progresArbres() : '',
+    return avecPortrait(h('li', { class: 'quete prete' }, h('div', { class: 'q-tete' }, h('h3', {}, titreDe(code)), h('span', { class: 'q-etat' }, 'Pas encore commencée')), h('p', {}, texteDe(code)), arch ? progresArbres() : '',
       h('p', { class: 'q-astuce' }, h('b', {}, `Va parler à ${x.qui}`), c ? `, ${window.BIOMES[c.b]?.[0] || lisible(c.b)}, map ${c.c.map(Math.round).join(', ')}${zaap ? '. Un zaap que tu as déjà t’y emmène directement' : ''}.` : '.', pret ? ' Tous les zaaps sont éveillés : va lui parler.' : ''),
-      arch ? h('p', {}, 'Pendant la discussion, demande-lui ce que tu y gagnes : c’est là qu’il parle de sa rune.') : '', x.rune ? gains([{ genre: 'rune', id: x.rune, image: x.rune === 'echo_step' ? 'runes/echo_step.png' : null }], 'Récompense annoncée') : '', h('p', { class: 'q-liens' }, lienCarte(x.cell, `Voir ${x.qui} sur la carte`)));
+      arch ? h('p', {}, 'Pendant la discussion, demande-lui ce que tu y gagnes : c’est là qu’il parle de sa rune.') : '', x.rune ? gains([{ genre: 'rune', id: x.rune, image: x.rune === 'echo_step' ? 'runes/echo_step.png' : null }], 'Récompense annoncée') : '', h('p', { class: 'q-liens' }, lienCarte(x.cell, `Voir ${x.qui} sur la carte`))), code);
   }
   function carteChronique(a) {
     const [nom, texte] = propre(window.CHRONIQUES, a.code) || [maj1(lisible(a.code)), ''], fini = a.etat === 'completed';
@@ -52,7 +61,7 @@
     const codes = Object.keys(window.QUETES), recus = window.Commun?.donnees.gains || {};
     ecrire($('q-resume'), `${codes.length} quêtes connues, avec leurs récompenses.`);
     $('q-avance').hidden = true;
-    const carte = (code) => { const x = propre(HISTOIRE, code), c = x && cellules.get(x.cell); return h('li', { class: 'quete' }, h('h3', {}, titreDe(code)), h('p', {}, texteDe(code)), c ? h('p', { class: 'q-astuce' }, h('b', {}, `Parle à ${x.qui}`), `, ${window.BIOMES[c.b]?.[0] || lisible(c.b)}, map ${c.c.map(Math.round).join(', ')}.`) : '', gains((propre(recus, code) || []).map((g) => ({ ...g, genre: g.genre || '' }))), c ? h('p', { class: 'q-liens' }, lienCarte(x.cell, `Voir ${x.qui} sur la carte`)) : ''); };
+    const carte = (code) => { const x = propre(HISTOIRE, code), c = x && cellules.get(x.cell); return avecPortrait(h('li', { class: 'quete' }, h('h3', {}, titreDe(code)), h('p', {}, texteDe(code)), c ? h('p', { class: 'q-astuce' }, h('b', {}, `Parle à ${x.qui}`), `, ${window.BIOMES[c.b]?.[0] || lisible(c.b)}, map ${c.c.map(Math.round).join(', ')}.`) : '', gains((propre(recus, code) || []).map((g) => ({ ...g, genre: g.genre || '' }))), c ? h('p', { class: 'q-liens' }, lienCarte(x.cell, `Voir ${x.qui} sur la carte`)) : ''), code); };
     const histoire = codes.filter((c) => propre(HISTOIRE, c)), autres = codes.filter((c) => !propre(HISTOIRE, c));
     const bloc = (titre, l) => h('section', { class: 'panneau' }, h('h2', {}, titre), h('ul', { class: 'q-liste' }, l.map(carte)));
     refaire($('q-corps'), [bloc('Données par un personnage', histoire), bloc('Dans le journal', autres)]);
@@ -68,9 +77,9 @@
     const ouvert = $('q-corps').querySelector('details')?.open;
     refaire($('q-corps'), [
       ...bloc('À faire', [...t.actives.map(carteActive), ...t.aDemander.map(carteHistoire)]),
-      ...bloc('Pas encore proposées', t.aVenir.map((c) => h('li', { class: 'quete' }, h('h3', {}, titreDe(c)), h('p', {}, texteDe(c)))), 'Le jeu connaît ces quêtes, mais ne te les propose pas pour l’instant.'),
+      ...bloc('Pas encore proposées', t.aVenir.map((c) => avecPortrait(h('li', { class: 'quete' }, h('h3', {}, titreDe(c)), h('p', {}, texteDe(c))), c)), 'Le jeu connaît ces quêtes, mais ne te les propose pas pour l’instant.'),
       ...bloc('Chroniques de guilde', donnees.chroniques ? donnees.chroniques.map(carteChronique) : [h('li', { class: 'message' }, 'Les chroniques n’ont pas pu être lues.')]),
-      h('section', { class: 'panneau' }, h('details', { open: ouvert ? '' : null }, h('summary', { 'data-f': 'quetes:finies' }, `Quêtes finies (${finies.length})`), h('ul', { class: 'q-finies' }, finies.map((q) => h('li', {}, h('div', {}, h('strong', {}, titreDe(q.code)), h('small', {}, q.le ? new Date(q.le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '')), gains(q.gains)))))),
+      h('section', { class: 'panneau' }, h('details', { open: ouvert ? '' : null }, h('summary', { 'data-f': 'quetes:finies' }, `Quêtes finies (${finies.length})`), h('ul', { class: 'q-finies' }, finies.map((q) => avecPortrait(h('li', {}, h('div', {}, h('strong', {}, titreDe(q.code)), h('small', {}, q.le ? new Date(q.le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '')), gains(q.gains)), q.code))))),
     ]);
     ageQ();
   }

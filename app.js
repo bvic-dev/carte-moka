@@ -535,7 +535,7 @@ function construireFaune() {
   $('faune').replaceChildren(...groupesFaune.map((g) => g.el));
   const especes = [...new Set([...parBiome.keys()].flatMap(fauneDe))].sort((a, b) => nomFaune(a).localeCompare(nomFaune(b), 'fr'));
   $('faune-liste').replaceChildren(...especes.map((id) => {
-    const biomes = biomesDe(id), ou = biomes.length > 2 ? `${biomes.length} biomes` : biomes.map(nomBiome).join(', ');
+    const biomes = biomesDe(id), ou = window.MONSTRES_DONJON[id]?.ailleurs ? `${biomes.map(nomBiome).join(', ')}, quête d’Odette` : biomes.length > 2 ? `${biomes.length} biomes` : biomes.map(nomBiome).join(', ');
     const b = el('button', { type: 'button' }, portrait(id), el('span', {}, nomFaune(id), el('small', { textContent: [ou, niveauxDe(id, biomes)].filter(Boolean).join(' · ') })));
     b.onclick = () => { if (mobile()) $('zones-monstres').open = false; viserMonstre(id); };
     return el('li', {}, b);

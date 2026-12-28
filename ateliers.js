@@ -1,10 +1,11 @@
 'use strict';
 // Écran Ateliers : runes, sceaux, équipement, plats et fonderie. L'extension lit les recettes (ateliers.js de son côté) ; les calculs sont dans ateliers-calcul.js.
 (() => {
-  const CLE_A = 'carte-moka-ateliers', { TYPES, stat, nomObjet, sansAccent, image } = window.Objets;
+  const CLE_A = 'carte-moka-ateliers', { TYPES, stat, nomObjet, sansAccent, image, filtreEmplacement } = window.Objets;
   const GENRES = [['tous', 'Tout'], ['equipement', 'Équipement'], ['rune', 'Runes'], ['sceau', 'Sceaux'], ['plat', 'Plats'], ['fonderie', 'Fonderie']];
   // donnees : toutes les recettes connues du site, avec les miennes et mon stock par-dessus. donnees.sans : aucune lecture de mon jeu.
   let donnees = null, genre = 'tous', demande = 0, contactA = false, lanceurs = new Map();
+  const emplacement = filtreEmplacement($('a-types'), () => afficherAteliers());
 
   function nettoyer(a) {
     if (!a || typeof a !== 'object' || !Array.isArray(a.recettes)) return null;
@@ -60,10 +61,11 @@
     $('a-faisable').closest('label').hidden = !!donnees.sans;
     ecrire($('a-resume'), donnees.sans ? `${tous.length} recettes, avec leurs ingrédients et où les trouver.` : `${n} recette${n > 1 ? 's' : ''} fabricable${n > 1 ? 's' : ''} maintenant, sur ${sues} apprise${sues > 1 ? 's' : ''}.${totauxDe(tous)}`);
     for (const b of $('a-genres').children) { const g = b.dataset.g, k = tous.filter((x) => (g === 'tous' || x.r.genre === g) && (donnees.sans || x.e.nb)).length; ecrire(b, `${GENRES.find(([x]) => x === g)[1]} ${k}`); b.setAttribute('aria-pressed', g === genre); }
+    emplacement.dessiner(genre, (t) => tous.filter((x) => x.r.genre === 'equipement' && (t === 'tous' || x.r.type === t) && (donnees.sans || x.e.nb)).length);
     const q = sansAccent($('a-q').value.trim());
     const avec = $('a-inconnus').checked && !$('a-faisable').checked;
     $('a-inconnus-choix').hidden = !donnees.inconnus.length;
-    const l = [...tous, ...(avec ? donnees.inconnus.map((r) => ({ r, e: { nb: 0, part: 0, manques: [] } })) : [])].filter(({ r, e }) => (genre === 'tous' || r.genre === genre) && (!$('a-faisable').checked || e.nb) && (!q || [nomObjet(r), ...resumeDe(r), ...r.cout.map(([x]) => nomObjet({ id: x }))].some((x) => sansAccent(x).includes(q)))).sort((a, b) => !!a.r.inconnu - !!b.r.inconnu || !!a.r.pasApprise - !!b.r.pasApprise || AteliersCalcul.comparer(a, b) || nomObjet(a.r).localeCompare(nomObjet(b.r), 'fr'));
+    const l = [...tous, ...(avec ? donnees.inconnus.map((r) => ({ r, e: { nb: 0, part: 0, manques: [] } })) : [])].filter(({ r, e }) => (genre === 'tous' || (r.genre === genre && emplacement.garde(genre, r.type))) && (!$('a-faisable').checked || e.nb) && (!q || [nomObjet(r), ...resumeDe(r), ...r.cout.map(([x]) => nomObjet({ id: x }))].some((x) => sansAccent(x).includes(q)))).sort((a, b) => !!a.r.inconnu - !!b.r.inconnu || !!a.r.pasApprise - !!b.r.pasApprise || AteliersCalcul.comparer(a, b) || nomObjet(a.r).localeCompare(nomObjet(b.r), 'fr'));
     $('a-liste').replaceChildren(...(l.length ? l.map(carteRecette) : [h('li', { class: 'note' }, 'Aucune recette ne correspond.')]));
     $('a-note').hidden = false;
     age();
@@ -89,7 +91,7 @@
     contactA = true;
     if (e.data.ateliers) recevoir(e.data.ateliers, true); else if (!donnees) afficherAteliers();
   });
-  $('a-genres').append(...GENRES.map(([g, n]) => h('button', { type: 'button', 'data-g': g, 'aria-pressed': g === genre ? 'true' : 'false', onclick: () => { genre = g; afficherAteliers(); } }, n)));
+  $('a-genres').append(...GENRES.map(([g, n]) => h('button', { type: 'button', 'data-g': g, 'aria-pressed': g === genre ? 'true' : 'false', onclick: () => { genre = g; emplacement.remettre(); afficherAteliers(); } }, n)));
   try { $('a-inconnus').checked = localStorage.getItem('carte-moka-inconnus') !== 'non'; } catch { /* montrés par défaut */ }
   $('a-inconnus').onchange = () => { try { localStorage.setItem('carte-moka-inconnus', $('a-inconnus').checked ? 'oui' : 'non'); } catch { /* réglage non retenu */ } afficherAteliers(); };
   $('a-q').oninput = $('a-faisable').onchange = afficherAteliers;

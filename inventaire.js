@@ -1,7 +1,7 @@
 'use strict';
 // Écran Inventaire : le sac, les ventes et ce qui manque. Calculs dans inventaire-calcul.js. Rien n'est envoyé au jeu.
 (() => {
-  const I = window.InventaireCalcul, CLE_I = 'carte-moka-inventaire', CLE_C = 'carte-moka-collection', CLE_B = 'carte-moka-objectifs', { TYPES, stat, nomObjet, sansAccent, image } = window.Objets;
+  const I = window.InventaireCalcul, CLE_I = 'carte-moka-inventaire', CLE_C = 'carte-moka-collection', CLE_B = 'carte-moka-objectifs', { TYPES, stat, nomObjet, sansAccent, image, filtreEmplacement } = window.Objets;
   const GENRES = [['tous', 'Tout'], ['ressource', 'Ressources'], ['equipement', 'Équipement'], ['rune', 'Runes'], ['plat', 'Plats'], ['sceau', 'Sceaux']];
   const GROUPES_I = { fabriquer: 'Fabricable maintenant', marche: 'À acheter au marché', recolte: 'À récolter', butin: 'Butin de monstre', manque: 'Il manque des ingrédients', combat: 'Au combat', chercher: 'Gisement à découvrir', apprendre: 'Recette à apprendre', inconnu: 'Origine inconnue' };
   const MONNAIES = { hornmark: 'Marque-Corne', cubit: 'Cubit', obol: 'Obole', eyemark: 'Marque-Œil', rootseed: 'Graine-Racine' }, RARETES = { uncommon: 'Peu commun', rare: 'Rare', epic: 'Épique', legendary: 'Légendaire' };
@@ -62,6 +62,7 @@
   // Où cliquer pour l'obtenir : la carte, la recette, le monstre.
   function lien(o, p) {
     if (p.quoi === 'recolte') return ['Voir sur la carte', `index.html#ressource=${o.id}`];
+    if (['combat', 'butin'].includes(p.quoi) && propre(window.MONSTRES_DONJON, p.monstres[0])) return ['Voir le monstre', '#bestiaire'];
     if (['combat', 'butin'].includes(p.quoi)) return ['Voir le monstre', `index.html#monstre=${p.monstres[0] === 'black_sheep' ? 'cursed_sheep' : p.monstres[0]}`];
     if (p.quoi === 'marche') return ['Voir le marché', '#marche'];
     if (p.quoi === 'chercher') return ['Voir où chercher', `index.html#ressource=${o.id}`];
@@ -83,7 +84,8 @@
         o.nb || tout.sans ? '' : !eu(o) ? h('button', { type: 'button', class: 'btn d', 'data-f': 'volet:eu', onclick: () => marquer(o) }, 'J’en ai déjà eu') : collection[o.cle][1] === 'main' ? h('button', { type: 'button', class: 'btn d', 'data-f': 'volet:eu', onclick: () => marquer(o) }, 'Finalement, jamais eu') : '')]);
     if (!v.open) { if (matchMedia('(max-width:1000px)').matches) v.showModal(); else v.show(); }
   }
-  const garde = (o) => { const q = sansAccent($('i-q').value.trim()); return (genre === 'tous' || o.genre === genre) && (!q || [nomObjet(o), resume(o), ...(o.stats || []).map(([s]) => stat(s))].some((x) => sansAccent(x).includes(q))); };
+  const emplacement = filtreEmplacement($('i-types'), () => dessiner());
+  const garde = (o) => { const q = sansAccent($('i-q').value.trim()); return (genre === 'tous' || (o.genre === genre && emplacement.garde(genre, o.type))) && (!q || [nomObjet(o), resume(o), ...(o.stats || []).map(([s]) => stat(s))].some((x) => sansAccent(x).includes(q))); };
   const parNom = (a, b) => nomObjet(a).localeCompare(nomObjet(b), 'fr');
 
   const grille = (l) => h('ul', { class: 'cases' }, l.map(caseObjet));
@@ -110,7 +112,7 @@
     return [...tout.objets.values()].filter((o) => (o.dansLeJeu || o.auMarche) && !eu(o)).map((o) => ({ o, l: I.pistes(o, tout.contexte) })).sort((a, b) => I.RANGS[a.l[0].quoi] - I.RANGS[b.l[0].quoi] || (a.l[0].manques?.length || 0) - (b.l[0].manques?.length || 0) || (a.o.niveau || 0) - (b.o.niveau || 0) || parNom(a.o, b.o));
   }
   function vueTrouver() {
-    const tous = manquants().filter(({ o }) => garde(o)), vises = [...tout.objets.values()].filter((o) => objectifs.includes(o.cle) && garde(o)), cherche = !!$('i-q').value.trim();
+    const tous = manquants().filter(({ o }) => garde(o)), vises = [...tout.objets.values()].filter((o) => objectifs.includes(o.cle) && garde(o)), cherche = !!$('i-q').value.trim() || emplacement.actif(genre);
     const x = Object.entries(GROUPES_I).flatMap(([q, titre]) => {
       const l = tous.filter((v) => v.l[0].quoi === q).map((v) => v.o), entier = entiers.has(q) || cherche || l.length <= 14;
       if (!l.length) return [];
@@ -122,6 +124,7 @@
   }
   function dessiner() {
     const vue = vueI();
+    emplacement.dessiner(genre);
     for (const b of $('i-genres').children) b.setAttribute('aria-pressed', S(b.dataset.g === genre));
     ecrire($('t-inventaire'), { sac: 'Sac', trouver: 'À trouver', marche: 'Marché' }[vue]);
     if (!tout || (tout.sans && (vue !== 'trouver' || !tout.contexte.ateliers))) { ecrire($('i-resume'), ATTENTE_JEU); $('i-avance').replaceChildren(); $('i-corps').replaceChildren(); if ($('i-volet').open) $('i-volet').close(); ageI(); return; }
@@ -170,7 +173,7 @@
     contactI = true;
     if (e.data.inventaire) recevoir(e.data.inventaire, true); else if (!inv) maj();
   });
-  $('i-genres').append(...GENRES.map(([g, n]) => h('button', { type: 'button', 'data-g': g, onclick: () => { genre = g; sessionStorage.setItem('moka-genre', g); dessiner(); } }, n)));
+  $('i-genres').append(...GENRES.map(([g, n]) => h('button', { type: 'button', 'data-g': g, onclick: () => { genre = g; emplacement.remettre(); sessionStorage.setItem('moka-genre', g); dessiner(); } }, n)));
   $('i-q').oninput = dessiner;
   $('i-actualiser').onclick = () => { demander(true); annoncer(inv && Date.now() - inv.le < MIN ? 'Déjà à jour. L’inventaire est relu au plus une fois par minute.' : 'Lecture demandée au jeu, quelques secondes.'); };
   addEventListener('opti-maj', maj);

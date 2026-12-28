@@ -39,9 +39,10 @@
     const hote = propre(CACHE_DANS, p.id), trouves = p.butin.filter(Boolean), caches = p.butin.length - trouves.length, miens = trouves.filter((o) => !o.pasEu).length, { biomes, niveaux: n } = lieux(hote || p.id), nom = nomMonstreB(p);
     const niv = n && !hote ? (n[0] === n[1] ? `niveau ${n[0]}` : `niveaux ${n[0]} à ${n[1]}`) : p.niveau ? `vaincu jusqu’au niveau ${p.niveau}` : '';
     const ou = hote ? h('a', { href: `index.html#monstre=${hote}` }, 'Parmi les Moutons Maudits') : biomes.length ? h('a', { href: `index.html#monstre=${p.id}` }, biomes.length > 2 ? `${biomes.length} biomes` : enumerer(biomes.map((b) => window.BIOMES[b][0]))) : 'Lieu pas encore connu';
+    const donjon = propre(window.MONSTRES_DONJON, p.id);
     const teinte = biomes.length && biomes.length < 5 ? window.BIOMES[biomes[0]][1] : '#d9cdb8';
     return h('li', { class: `monstre ${caches ? '' : 'complet'}` }, h('span', { class: 'trogne', style: { '--c': teinte } }, image(p.image, nom, 'trogne')),
-      h('div', { class: 'infos' }, h('h2', {}, nom), h('p', {}, ou, niv && `, ${niv}`),
+      h('div', { class: 'infos' }, h('h2', {}, nom), ...(donjon ? [h('p', {}, `${donjon.boss ? 'Boss du donjon' : 'Donjon'} « ${window.DONJONS[donjon.donjon]} »`), donjon.ailleurs ? h('p', {}, `${donjon.ailleurs} `, ou, niv && `, ${niv}`, '.') : ''] : [h('p', {}, ou, niv && `, ${niv}`)]),
         p.battus == null ? '' : h('p', {}, p.battus ? `${p.battus} éliminé${p.battus > 1 ? 's' : ''}` : 'Jamais battu'),
         p.butin.length ? h('div', { class: 'compte' }, livre.sans ? `${trouves.length} butin${trouves.length > 1 ? 's' : ''} connu${trouves.length > 1 ? 's' : ''} sur ${p.butin.length}` : `${miens} sur ${p.butin.length}`, h('div', { class: 'barre', style: { '--c': miens < p.butin.length ? '#5b8ea0' : '#2f9e5b' } }, h('i', { style: { width: `${(miens / p.butin.length) * 100}%` } }))) : ''),
       h('ul', { class: 'butin', 'aria-label': `Butin de ${nom}` }, trouves.map((o) => { const m = nomObjet(o); return h('li', { class: `${q && sansAccent(m).includes(q) ? 'trouve-q' : ''} ${o.pasEu ? 'pas-eu' : ''}` }, image(o.genre === 'rune' ? window.Objets.imageRune(o) : o.image, m), h('div', {}, h('strong', {}, m), o.pasEu && h('small', { class: 'a-trouver' }, 'Pas encore trouvé par toi'), details(o))); }),
@@ -58,7 +59,7 @@
     $('b-note').hidden = false;
     const q = sansAccent($('b-q').value.trim()), reste = (p) => p.butin.filter((o) => !o || o.pasEu).length, part = (p) => (p.butin.length ? 1 - reste(p) / p.butin.length : 1);
     const TRI = { rang: (a, b) => a.rang - b.rang, reste: (a, b) => part(a) - part(b) || reste(b) - reste(a), nom: (a, b) => nomMonstreB(a).localeCompare(nomMonstreB(b), 'fr'), victoires: (a, b) => b.battus - a.battus };
-    const l = livre.pages.filter((p) => (filtre === 'tous' || (filtre === 'reste') === reste(p) > 0) && (!q || [nomMonstreB(p), ...p.butin.filter(Boolean).map(nomObjet), ...lieux(p.id).biomes.map((b) => window.BIOMES[b][0])].some((x) => sansAccent(x).includes(q)))).sort(TRI[$('b-tri').value]);
+    const l = livre.pages.filter((p) => (filtre === 'tous' || (filtre === 'reste') === reste(p) > 0) && (!q || [nomMonstreB(p), ...p.butin.filter(Boolean).map(nomObjet), ...lieux(p.id).biomes.map((b) => window.BIOMES[b][0]), propre(window.DONJONS, propre(window.MONSTRES_DONJON, p.id)?.donjon) || ''].some((x) => sansAccent(x).includes(q)))).sort(TRI[$('b-tri').value]);
     $('b-liste').replaceChildren(...(l.length ? l.map((p) => carteMonstre(p, q)) : [h('li', { class: 'note' }, 'Aucun monstre ne correspond.')]));
     age();
   }

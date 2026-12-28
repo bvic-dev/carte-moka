@@ -29,6 +29,11 @@ window.RESSOURCES = {
 window.DONJONS = {
   silent_pastures: 'Les Pâturages Silencieux',
 };
+// Monstres dont la page du livre parle d'un donjon (dit par le créateur du jeu, 28/12/2026). « ailleurs » : une autre version, aux stats différentes, vit dans le monde.
+window.MONSTRES_DONJON = {
+  armored_sheep: { donjon: 'silent_pastures' },
+  pasture_shepherd: { donjon: 'silent_pastures', boss: true, ailleurs: 'Une autre version, aux stats différentes, apparaît pour la quête d’Odette :' },
+};
 
 // Variantes rares à chasser. Le jeu n'en prévoit qu'une ; une variante inconnue croisée en jeu s'ajoute toute seule.
 window.MONSTRES_RARES = {

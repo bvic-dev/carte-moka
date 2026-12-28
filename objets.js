@@ -22,5 +22,17 @@ window.Objets = (() => {
   }
   // Les premières runes arrivent avec leur image intégrée (plus de 100 Ko, écartée par l'extension) : la même existe dans « runes/legacy ».
   const imageRune = (r) => r.image || (/^[a-z0-9_]+$/.test(r.id || '') ? `runes/legacy/${r.id}.webp` : null);
-  return { imageRune, TYPES, stat, nomObjet, sansAccent, image };
+  // Rangée « Casque, Plastron… » sous les genres : visible seulement pour l'équipement.
+  const EMPLACEMENTS = ['helmet', 'chest', 'belt', 'boot', 'amulet', 'ring'];
+  function filtreEmplacement(zone, changer) {
+    let choix = 'tous';
+    zone.append(...[['tous', 'Tout l’équipement'], ...EMPLACEMENTS.map((t) => [t, TYPES[t]])].map(([t, n]) => h('button', { type: 'button', 'data-t': t, 'data-nom': n, 'aria-pressed': S(t === choix), onclick: () => { choix = t; changer(); } }, n)));
+    return {
+      actif: (genre) => genre === 'equipement' && choix !== 'tous',
+      remettre: () => { choix = 'tous'; },
+      garde: (genre, type) => genre !== 'equipement' || choix === 'tous' || type === choix,
+      dessiner: (genre, compter) => { zone.hidden = genre !== 'equipement'; for (const b of zone.children) { b.setAttribute('aria-pressed', S(b.dataset.t === choix)); if (compter) ecrire(b, `${b.dataset.nom} ${compter(b.dataset.t)}`); } },
+    };
+  }
+  return { filtreEmplacement, imageRune, TYPES, stat, nomObjet, sansAccent, image };
 })();

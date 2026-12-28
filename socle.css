@@ -23,6 +23,8 @@
 .segments a[aria-current]{background:var(--encre);color:#fff;box-shadow:0 0 0 2px #fff}
 .segments a[aria-current] small{color:#d5e4e8}
 /* Filtres */
+.emplacements{flex-basis:100%;order:1}.emplacements[hidden]{display:none}
+@media(max-width:700px){.emplacements{order:0}}
 .filtres{display:flex;flex-wrap:wrap;gap:6px}
 .filtres button{border-color:transparent;min-height:34px;padding:0 13px;border-radius:17px;background:var(--carte);font-size:15px}
 .filtres button[aria-pressed=true]{background:var(--encre);color:#fff}
