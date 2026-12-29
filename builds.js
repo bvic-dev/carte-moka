@@ -2,7 +2,7 @@
 // Écran Builds : monter un Moka imaginé, et comparer tout l'équipement. Données lues par opti.js, calculs dans builds-calcul.js. Rien n'est envoyé au jeu.
 (() => {
   const O = window.OptiCalcul, B = window.BuildsCalcul, CLE_U = 'carte-moka-builds', { TYPES, stat, nomObjet, sansAccent, image } = window.Objets;
-  const NOMS_D = { pv: 'PV', mana: 'Mana', regenMana: 'Régén. mana', energie: 'Énergie', regenEnergie: 'Régén. énergie', initiative: 'Initiative' };
+  const NOMS_D = { pv: 'PV', mana: 'Mana', regenMana: 'Régén. mana', energie: 'Énergie', regenEnergie: 'Régén. énergie', initiative: 'Initiative', butin: 'Bonus de butin' }, UNITE_D = { butin: ' %' };
   const GENRES = ['helmet', 'chest', 'belt', 'boot', 'amulet', 'ring'];
   let d = null, builds = [], actif = null, partageDe = null, quoi = 'tous', type = 'tous', tri = 'niveau', sens = 1;
   try { const g = JSON.parse(localStorage.getItem(CLE_U)); if (Array.isArray(g?.builds)) { builds = g.builds.filter((b) => b && typeof b.id === 'string' && (typeof b.moka === 'string' || b.perso?.base)); actif = g.actif; } } catch { /* aucun build gardé */ }
@@ -70,7 +70,7 @@
       }), runes.length < 6 ? h('li', { class: 'libre-p u-runes', style: { 'grid-template-columns': '1fr' } }, ajout) : '')),
       h('div', {}, h('h2', {}, 'Stats'), h('div', { id: 'u-budget', class: t.reste < 0 ? 'trop' : '', style: { background: t.reste < 0 ? 'var(--alerte-fond)' : '#e6eff1', 'border-radius': '10px', padding: '10px 12px', margin: '8px 0' } }, h('b', {}, `${t.cout} points utilisés sur ${t.dispo}`), t.reste < 0 ? ` : il faut le niveau ${B.niveauPour(m, t.cout)}` : t.reste ? `, reste ${t.reste}` : ''),
         h('table', { class: 'o-stats' }, h('thead', {}, h('tr', {}, h('th', {}, 'Stat'), h('th', { class: 'n' }, 'Base'), h('th', { class: 'n' }, 'Objets'), h('th', { class: 'n' }, 'Total'), h('th', {}, '+1'), h('th', {}, h('span', { class: 'vh' }, 'Modifier')))), h('tbody', {}, stats)),
-        h('ul', { class: 'o-derivees' }, Object.entries(NOMS_D).map(([k, n]) => { const x = m.perso ? 0 : t.derivees[k] - reel.derivees[k]; return h('li', {}, n, h('b', {}, t.derivees[k], x ? h('i', { style: x < 0 ? { color: 'var(--alerte)' } : {} }, ` ${signe(x)}`) : '')); })),
+        h('ul', { class: 'o-derivees' }, Object.entries(NOMS_D).map(([k, n]) => { const x = m.perso ? 0 : t.derivees[k] - reel.derivees[k]; return h('li', {}, n, h('b', {}, `${S(t.derivees[k]).replace('.', ',')}${UNITE_D[k] || ''}`, x ? h('i', { style: x < 0 ? { color: 'var(--alerte)' } : {} }, ` ${S(signe(x)).replace('.', ',')}`) : '')); })),
         m.perso ? '' : h('p', { class: 'note', style: { 'margin-top': '8px' } }, `En couleur : la différence avec ${m.nom} tel qu’il est aujourd’hui.`)))];
   }
 

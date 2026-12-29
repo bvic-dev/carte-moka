@@ -35,7 +35,7 @@
   const RANGS = { fabriquer: 0, marche: 1, manque: 2, recolte: 3, butin: 3.5, combat: 4, chercher: 5, apprendre: 6, inconnu: 7 };
   const debut = (id) => String(id).split('_')[0];
   // Toutes les façons connues d'obtenir un objet, la plus rapide en premier.
-  function pistes(o, { ateliers, inv, bestiaire, gisements = {}, biomes = {} }) {
+  function pistes(o, { ateliers, inv, bestiaire, gisements = {}, biomes = {}, zones = {} }) {
     const l = [], stocks = Object.fromEntries(tab(inv?.ressources).map((r) => [r.id, r.nb]));
     const recette = tab(ateliers?.recettes).find((r) => r.id === o.id && (r.genre === o.genre || (o.genre === 'ressource' && r.genre === 'fonderie')));
     if (recette) { const e = A.evaluer(recette, stocks); l.push(e.nb && !recette.pasApprise ? { quoi: 'fabriquer', nb: e.nb } : { quoi: 'manque', manques: e.manques, verrou: recette.verrou === true, ...(recette.pasApprise ? { pasApprise: true } : {}), fonderie: recette.genre === 'fonderie' }); }
@@ -51,6 +51,7 @@
     }
     const lache = tab(bestiaire?.pages).filter((p) => p.id && tab(p.butin).some((b) => b && GENRE[b.genre] === o.genre && b.id === o.id)).map((p) => p.id);
     if (lache.length) l.push({ quoi: 'butin', monstres: lache });
+    if (o.genre === 'rune' && Object.hasOwn(zones, o.id) && !lache.length) l.push({ quoi: 'combat', biome: zones[o.id], monstres: [] });
     if (!recette && !o.horsAtelier && o.dansLeJeu !== false && ['equipement', 'rune'].includes(o.genre)) l.push({ quoi: 'apprendre' });
     if (!l.length) l.push(o.horsAtelier ? { quoi: 'inconnu', rune: true } : { quoi: 'inconnu' });
     return l.sort((x, y) => RANGS[x.quoi] - RANGS[y.quoi]);

@@ -73,7 +73,14 @@ window.IMAGES_RESSOURCES = {
 };
 
 // Runes qui ne se fabriquent pas à l’atelier, avec leur effet : relevées dans le code du jeu le 26/12/2026 (version c6e0d07569). Le jeu ne dit pas où les trouver.
+// Runes de mobilité (mise à jour du 29/12/2026) : lâchées par des monstres d’un biome, relevé dans le code du jeu. Il ne dit pas lequel des monstres.
+window.RUNES_BIOMES = { shale_rush: 'cool_plateau', briar_hook: 'classic_desert', diving_fang: 'snowy_pine_forest', eclipse_step: 'savanna', hare_kick: 'peaceful_plain' };
 window.CATALOGUE_RUNES = {
+  shale_rush: "Fonce de 1 à 4 cases vers un ennemi et arrête-toi juste devant lui. Le passage doit être libre. Tu gardes la main pour frapper. Au sol, à 2 à 5 cases. Une seule rune de mobilité par tour. Aucune attaque d’opportunité.",
+  briar_hook: "Attire un ennemi de deux cases au maximum, sans le faire passer sur toi. Le trajet doit être libre. À quatre cases, il reste à deux cases. La cible est protégée des autres crochets jusqu’à la fin de son prochain tour. Au sol, à 2 à 4 cases. Une seule rune de mobilité par tour. Aucune attaque d’opportunité.",
+  diving_fang: "Bondis par-dessus les combattants et atterris juste devant ta cible pour la mordre. La case d’arrivée doit être libre. Dégâts physiques de coefficient 12 en Force. Au sol, à 2 à 4 cases. Une seule rune de mobilité par tour. Aucune attaque d’opportunité.",
+  eclipse_step: "Traverse un ennemi adjacent pour gagner la case libre derrière lui. Son Accroche se rompt. Tu restes à portée de mêlée. Au sol, à 1 case. Une seule rune de mobilité par tour. Aucune attaque d’opportunité.",
+  hare_kick: "Frappe un ennemi adjacent, puis recule de deux cases libres. Tu ne peux pas réutiliser cette rune à ton prochain tour. Dégâts physiques de coefficient 8 en Agilité. Au sol, à 1 case. Une seule rune de mobilité par tour. Aucune attaque d’opportunité.",
   windy_slap: "Une claque portée par le vent. Blesse la cible et peut la repousser.",
   little_wind_gust: "Une rafale dans les genoux. Blesse la cible et peut la déséquilibrer.",
   light_feet: "Rend de l’énergie au début des deux prochains tours de la cible. La relancer renouvelle l’effet sans le cumuler ; le bonus critique compte à part.",

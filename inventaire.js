@@ -25,7 +25,7 @@
     let neuf = false;
     for (const k of I.preuves(objets, inv, monLivre)) if (!Object.hasOwn(collection, k)) { collection[k] = [Date.now(), 'vu']; neuf = true; }
     if (neuf) ecrireLocal(CLE_C, collection);
-    tout = { objets, contexte: { ateliers, inv, bestiaire, gisements, biomes }, complet: !!(inv?.ressources && opti && mesAteliers), sans: !inv && !opti };
+    tout = { objets, contexte: { ateliers, inv, bestiaire, gisements, biomes, zones: window.RUNES_BIOMES }, complet: !!(inv?.ressources && opti && mesAteliers), sans: !inv && !opti };
     dispatchEvent(new Event('inventaire-maj'));
   }
   const eu = (o) => Object.hasOwn(collection, o.cle);
@@ -46,6 +46,7 @@
     if (p.quoi === 'manque') return p.verrou && !p.manques.length ? 'Demande un niveau de fonderie plus haut' : `${p.fonderie ? 'Fonderie : il' : 'Il'} manque ${enumerer(p.manques.map(([r, n]) => `${n} ${nomObjet({ id: r })}`))}${p.verrou ? ', et un niveau de fonderie plus haut' : ''}`;
     if (p.quoi === 'recolte') return `${p.nb} gisement${p.nb > 1 ? 's' : ''} connu${p.nb > 1 ? 's' : ''} sur ta carte`;
     if (p.quoi === 'chercher') return `${tout.sans ? 'À récolter' : 'Gisement à découvrir'} : ${biomesDe(p.biomes)}`;
+    if (p.quoi === 'combat' && p.biome) return `Butin d’un monstre du biome ${biomesDe([p.biome])}. On ne sait pas encore lequel`;
     if (p.quoi === 'combat') return `Sans doute sur ${enumerer(p.monstres.map(nomMonstre))}${p.monstres.length > 1 ? ', qui ont' : ', qui a'} encore du butin caché`;
     if (p.quoi === 'butin') return `Déjà trouvé sur ${enumerer(p.monstres.map(nomMonstre))}`;
     return p.quoi === 'apprendre' ? 'Recette pas encore apprise' : p.rune ? 'Ne se fabrique pas à l’atelier. Peut-être un butin de monstre : le jeu ne le dit pas' : 'Le jeu ne dit pas où le trouver';
@@ -62,6 +63,7 @@
   // Où cliquer pour l'obtenir : la carte, la recette, le monstre.
   function lien(o, p) {
     if (p.quoi === 'recolte') return ['Voir sur la carte', `index.html#ressource=${o.id}`];
+    if (p.biome) return ['Voir les monstres', '#bestiaire'];
     if (['combat', 'butin'].includes(p.quoi) && propre(window.MONSTRES_DONJON, p.monstres[0])) return ['Voir le monstre', '#bestiaire'];
     if (['combat', 'butin'].includes(p.quoi)) return ['Voir le monstre', `index.html#monstre=${p.monstres[0] === 'black_sheep' ? 'cursed_sheep' : p.monstres[0]}`];
     if (p.quoi === 'marche') return ['Voir le marché', '#marche'];

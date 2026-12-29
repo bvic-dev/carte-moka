@@ -11,10 +11,12 @@
   function gain(stat, de, points) { let v = de, p = points; while (p >= prix(stat, v)) { p -= prix(stat, v); v++; } return { plus: v - de, reste: p }; }
 
   const somme = (a, b) => Object.fromEntries(STATS.map((s) => [s, (a[s] || 0) + (b?.[s] || 0)]));
+  // Bonus de butin en % : +0,5 par point de Chance, plafonné à +200 (trois fois le taux de base) à 400 de Chance. Formule du jeu, 29/12/2026.
+  const bonusButin = (chance) => Math.min(Math.max(chance, 0) / 2, 200);
   // Formules d'affichage du jeu (analyse-donnees.md, section E).
   function derivees(s, niv) {
     const i = s.agility + s.luck / 2;
-    return { pv: Math.round(s.health_point + 2 * niv + (s.physical_defense + s.magic_defense) / 10), mana: Math.round(s.intelligence + s.wisdom / 2), regenMana: Math.round(0.4 * (s.wisdom + s.intelligence / 2)), energie: Math.round(s.strength + s.agility / 2), regenEnergie: Math.round(0.4 * (s.agility + s.strength / 2)), initiative: Math.round(i <= 120 ? i : 120 + 0.4 * (i - 120)) };
+    return { pv: Math.round(s.health_point + 2 * niv + (s.physical_defense + s.magic_defense) / 10), mana: Math.round(s.intelligence + s.wisdom / 2), regenMana: Math.round(0.4 * (s.wisdom + s.intelligence / 2)), energie: Math.round(s.strength + s.agility / 2), regenEnergie: Math.round(0.4 * (s.agility + s.strength / 2)), initiative: Math.round(i <= 120 ? i : 120 + 0.4 * (i - 120)), butin: Math.round(10 * bonusButin(s.luck)) / 10 };
   }
   // Pour porter une rune, le jeu compare les valeurs affichées sur la fiche, arrondies, sans l'équipement (depuis la mise à jour du 24/12/2026 au soir).
   function pourPrerequis(s, niv) {

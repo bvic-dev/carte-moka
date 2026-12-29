@@ -21,7 +21,7 @@ window.Objets = (() => {
     return i;
   }
   // Les premières runes arrivent avec leur image intégrée (plus de 100 Ko, écartée par l'extension) : la même existe dans « runes/legacy ».
-  const imageRune = (r) => r.image || (/^[a-z0-9_]+$/.test(r.id || '') ? `runes/legacy/${r.id}.webp` : null);
+  const imageRune = (r) => r.image || (propre(window.RUNES_BIOMES, r.id) ? `runes/${window.RUNES_BIOMES[r.id]}/${r.id}.webp` : null) || (/^[a-z0-9_]+$/.test(r.id || '') ? `runes/legacy/${r.id}.webp` : null);
   // Rangée « Casque, Plastron… » sous les genres : visible seulement pour l'équipement.
   const EMPLACEMENTS = ['helmet', 'chest', 'belt', 'boot', 'amulet', 'ring'];
   function filtreEmplacement(zone, changer) {

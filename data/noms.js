@@ -110,6 +110,11 @@ window.BIOMES = {
 
 // Noms des objets transportés par les caravanes (textes du jeu, 23/12/2026).
 window.OBJETS = {
+  shale_rush: "Élan de schiste",
+  briar_hook: "Crochet d’épine",
+  diving_fang: "Croc plongeant",
+  eclipse_step: "Pas d’éclipse",
+  hare_kick: "Talonnade",
   echo_step: "Pas de l’Écho",
   acacia_log: "Bûche d’acacia",
   agave_fiber: "Fibre d’agave",
