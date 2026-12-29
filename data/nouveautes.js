@@ -1,6 +1,11 @@
 // Nouveautés du site, la plus récente en premier. À compléter à chaque mise en ligne qui change quelque chose pour les joueurs.
 // id : augmente de 1 à chaque fois. extension : numéro de version, seulement si l'extension est à remettre à jour.
 window.NOUVEAUTES = [
+  { id: 13, date: '2026-12-29', titre: 'Onze nouveaux butins, dont trois runes de mobilité', points: [
+    'On sait qui les lâche : Crochet d’épine sur Cactrogne, Pas d’éclipse sur Longue-Ombre, Talonnade sur Virebrin. Leurs conditions pour les porter sont affichées.',
+    'Le butin de Miragoutte et de Bourrameau est maintenant complet.',
+    'Il reste deux runes à trouver : Élan de schiste (Plateau frais) et Croc plongeant (Forêt de pins enneigée).',
+  ], lien: ['Voir les cinq runes', 'equipe.html?q=mobilite#trouver'] },
   { id: 12, date: '2026-12-29', titre: 'Mise à jour du jeu : runes de mobilité et Chance', points: [
     'Cinq runes à découvrir sur les monstres : Élan de schiste, Crochet d’épine, Croc plongeant, Pas d’éclipse et Talonnade. Leur effet et leur biome sont dans « À trouver » et dans le Bestiaire.',
     'La Chance augmente maintenant le butin. Le simulateur de builds affiche ton bonus.',
