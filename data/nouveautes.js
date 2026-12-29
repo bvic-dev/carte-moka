@@ -1,6 +1,10 @@
 // Nouveautés du site, la plus récente en premier. À compléter à chaque mise en ligne qui change quelque chose pour les joueurs.
 // id : augmente de 1 à chaque fois. extension : numéro de version, seulement si l'extension est à remettre à jour.
 window.NOUVEAUTES = [
+  { id: 14, date: '2026-12-29', titre: 'Le mur des découvertes', extension: '1.31.0', points: [
+    'On voit maintenant qui a apporté quoi au site. Envoie ton fichier pour y entrer. La case « Ton pseudo » est facultative ; la nouvelle extension la remplit pour toi.',
+    'Bienvenue à Capsuline : un village dans la Forêt profonde, et les fiches de Maître des Étirements et de Petite Bourrasque. Merci !',
+  ], lien: ['Voir le mur', 'aider.html#mur'] },
   { id: 13, date: '2026-12-29', titre: 'Onze nouveaux butins, dont trois runes de mobilité', points: [
     'On sait qui les lâche : Crochet d’épine sur Cactrogne, Pas d’éclipse sur Longue-Ombre, Talonnade sur Virebrin. Leurs conditions pour les porter sont affichées.',
     'Le butin de Miragoutte et de Bourrameau est maintenant complet.',

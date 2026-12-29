@@ -92,11 +92,17 @@
     const { prerequis = {} } = await chrome.storage.local.get('prerequis');
     window.postMessage({ type: 'moka-prerequis', prerequis }, location.origin);
   };
+  // Demandé seulement par la page « Aider le site ».
+  const montrerPseudo = async () => {
+    const { pseudo = null } = await chrome.storage.local.get('pseudo');
+    window.postMessage({ type: 'moka-pseudo', pseudo: pseudo?.nom || null }, location.origin);
+  };
   montrerPrerequis();
   let tour = Promise.resolve();
   window.addEventListener('message', (e) => {
     if (e.source !== window || e.origin !== location.origin || !chrome.runtime?.id) return;
     if (e.data?.type === 'moka-opti-demande') chrome.storage.local.set({ optiDemande: Date.now() }).then(montrerOpti);
+    else if (e.data?.type === 'moka-pseudo-demande') chrome.storage.local.set({ pseudoDemande: Date.now() }).then(montrerPseudo);
     else if (e.data?.type === 'moka-quetes-demande') chrome.storage.local.set({ quetesDemande: Date.now() }).then(montrerQuetes);
     else if (e.data?.type === 'moka-inventaire-demande') chrome.storage.local.set({ inventaireDemande: Date.now() }).then(montrerInventaire);
     else if (e.data?.type === 'moka-ateliers-demande') chrome.storage.local.set({ ateliersDemande: Date.now() }).then(montrerAteliers);
@@ -109,6 +115,7 @@
     if (c.opti) montrerOpti();
     if (c.inventaire) montrerInventaire();
     if (c.quetes) montrerQuetes();
+    if (c.pseudo) montrerPseudo();
     if (c.prerequis) montrerPrerequis();
     if (c.caravanes) montrerCaravanes();
     if (c.trajet || c.dest || c.arrete) montrerTrajet();

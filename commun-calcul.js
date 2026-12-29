@@ -30,6 +30,7 @@
     const gains = {}; for (const [q, g] of Object.entries(objet(b.gains)).slice(0, 300)) if (id(q)) gains[q] = objets(g).slice(0, 12).map(gain);
     return {
       format: FORMAT, version: 1, le: jour(b.le),
+      ...(typeof b.pseudo === 'string' && b.pseudo.trim() ? { pseudo: b.pseudo.replace(/[\p{C}<>]/gu, '').trim().slice(0, 40) } : {}), // écrit par le joueur, pour le mur
       lieux: {
         zaaps: parCle(objets(l.zaaps).filter((z) => cell(z.cell)).map((z) => ({ cell: z.cell, ...(id(z.code) ? { code: z.code } : {}) })), (z) => z.cell).slice(0, 200),
         villages: parCle(objets(l.villages).filter((v) => cell(v.cell)).map((v) => ({ cell: v.cell })), (v) => v.cell).slice(0, 200),
