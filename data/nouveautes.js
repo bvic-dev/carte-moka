@@ -1,6 +1,10 @@
 // Nouveautés du site, la plus récente en premier. À compléter à chaque mise en ligne qui change quelque chose pour les joueurs.
 // id : augmente de 1 à chaque fois. extension : numéro de version, seulement si l'extension est à remettre à jour.
 window.NOUVEAUTES = [
+  { id: 15, date: '2026-12-29', titre: 'Les derniers ajouts, bien visibles', points: [
+    'L’Accueil et cette page montrent ce qui vient d’être découvert, par qui et quand.',
+    'Dans le Bestiaire, le butin ajouté depuis moins d’une semaine est marqué « Nouveau », et un bouton « Récents » ne garde que lui.',
+  ] },
   { id: 14, date: '2026-12-29', titre: 'Le mur des découvertes', extension: '1.31.0', points: [
     'On voit maintenant qui a apporté quoi au site. Envoie ton fichier pour y entrer. La case « Ton pseudo » est facultative ; la nouvelle extension la remplit pour toi.',
     'Bienvenue à Capsuline : un village dans la Forêt profonde, et les fiches de Maître des Étirements et de Petite Bourrasque. Merci !',

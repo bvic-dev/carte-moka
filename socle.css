@@ -73,3 +73,11 @@
 .feuille :is(p,li) a:not(.btn),#prerequis a{color:inherit}
 #prerequis .quoi-t{display:flex;align-items:center;gap:8px}
 .bonus .deja{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+/* Ajouté récemment */
+#derniers{margin-top:16px;margin-bottom:16px}
+.derniers{list-style:none;margin:10px 0 14px;padding:0;max-width:none!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:8px}
+.derniers li{padding:9px 12px;border-radius:10px;background:var(--carte);min-width:0}
+.derniers a{font-weight:700;color:var(--encre);overflow-wrap:anywhere}
+.derniers span,.derniers small{display:block;font-size:14px}
+.derniers small{font-size:13px;color:var(--doux)}
+.neuf{display:inline-block;margin-left:6px;padding:0 7px;border-radius:5px;background:#ffc53d;color:var(--encre);font-size:12px;font-weight:700;vertical-align:1px}

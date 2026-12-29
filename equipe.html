@@ -8,7 +8,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="equipe.css?v=e0339a64">
 <link rel="stylesheet" href="menu.css?v=f25c2b10">
-<link rel="stylesheet" href="socle.css?v=aef5c8da">
+<link rel="stylesheet" href="socle.css?v=33975f1e">
 <link rel="stylesheet" href="accueil.css?v=27d8a7ff">
 <link rel="stylesheet" href="bestiaire.css?v=6a4cf44c">
 <link rel="stylesheet" href="ateliers.css?v=084ce670">
@@ -32,6 +32,7 @@
     <p id="ac-neuf" hidden></p>
     <div id="ac-piste"></div>
     <div class="feuille" id="ac-corps"><p class="message">Chargement…</p></div>
+    <section class="feuille" id="derniers" data-max="6"></section>
   </div>
 
   <div id="v-metiers" hidden>
@@ -81,7 +82,7 @@
     </div>
     <section class="panneau" aria-label="Bestiaire">
       <div id="b-outils" class="barre-outils">
-        <div class="choix" role="group" aria-label="Montrer"><button type="button" data-b-filtre="tous" aria-pressed="true">Tous</button><button type="button" data-b-filtre="reste" aria-pressed="false">À compléter</button><button type="button" data-b-filtre="complets" aria-pressed="false">Complets</button></div>
+        <div class="choix" role="group" aria-label="Montrer"><button type="button" data-b-filtre="tous" aria-pressed="true">Tous</button><button type="button" data-b-filtre="reste" aria-pressed="false">À compléter</button><button type="button" data-b-filtre="neuf" aria-pressed="false">Récents</button><button type="button" data-b-filtre="complets" aria-pressed="false">Complets</button></div>
         <input class="champ" id="b-q" type="search" placeholder="Mouton, laine, forêt" aria-label="Chercher un monstre, un objet ou un biome" autocomplete="off">
         <div class="choix"><label for="b-tri">Trier par</label><select id="b-tri"><option value="rang">Page du livre</option><option value="reste">Le moins complet</option><option value="nom">Nom</option><option value="victoires">Le plus éliminé</option></select></div>
       </div>
@@ -189,8 +190,10 @@
 <script src="portraits.js?v=3bec081b"></script>
 <script src="equipe.js?v=7f30c46b"></script>
 <script src="prerequis.js?v=0e632bf5"></script>
+<script src="data/ajouts.js?v=8cab4a92"></script>
+<script src="ajouts.js?v=14931d4f"></script>
 <script src="objets.js?v=4b33509c"></script>
-<script src="bestiaire.js?v=240c1e63"></script>
+<script src="bestiaire.js?v=f186aae9"></script>
 <script src="ateliers-calcul.js?v=561f3cc3"></script>
 <script src="ateliers.js?v=88993a9f"></script>
 <script src="opti-calcul.js?v=6b5919a4"></script>
@@ -203,7 +206,7 @@
 <script src="quetes.js?v=d8109575"></script>
 <script src="accueil-calcul.js?v=e33d1d3d"></script>
 <script src="accueil.js?v=14a7e60d"></script>
-<script src="data/nouveautes.js?v=263f3841"></script>
+<script src="data/nouveautes.js?v=4aa30245"></script>
 <script src="nouveautes.js?v=8c251560"></script>
 <script src="trouvailles.js?v=900b5371"></script>
 <link rel="stylesheet" href="mesure.css?v=1e8d6f90">
