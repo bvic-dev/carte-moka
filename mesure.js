@@ -45,7 +45,7 @@
   function demander() {
     if (boite) return;
     boite = e('section', { className: 'mesure' }, e('p', {}, 'On peut compter ta visite ? Google Analytics poserait un cookie, juste pour savoir combien de joueurs passent et quels écrans servent. Rien sur ton compte ni tes Mokas.'),
-      e('div', {}, e('button', { type: 'button', className: 'btn', onclick: () => repondre('non') }, 'Refuser'), e('button', { type: 'button', className: 'btn', onclick: () => repondre('oui') }, 'Accepter')));
+      e('div', {}, e('button', { type: 'button', className: 'btn', onclick: () => repondre('oui') }, 'Accepter'), e('button', { type: 'button', className: 'btn', onclick: () => repondre('non') }, 'Refuser')));
     boite.setAttribute('aria-label', 'Mesure des visites');
     document.body.append(boite);
   }
