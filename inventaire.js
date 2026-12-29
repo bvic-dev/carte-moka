@@ -87,7 +87,7 @@
     if (!v.open) { if (matchMedia('(max-width:1000px)').matches) v.showModal(); else v.show(); }
   }
   const emplacement = filtreEmplacement($('i-types'), () => dessiner());
-  const garde = (o) => { const q = sansAccent($('i-q').value.trim()); return (genre === 'tous' || (o.genre === genre && emplacement.garde(genre, o.type))) && (!q || [nomObjet(o), resume(o), ...(o.stats || []).map(([s]) => stat(s))].some((x) => sansAccent(x).includes(q))); };
+  const garde = (o) => { const q = sansAccent($('i-q').value.trim()); return (genre === 'tous' || (o.genre === genre && emplacement.garde(genre, o.type))) && (!q || [nomObjet(o), resume(o), o.effet || '', ...(o.stats || []).map(([s]) => stat(s))].some((x) => sansAccent(x).includes(q))); };
   const parNom = (a, b) => nomObjet(a).localeCompare(nomObjet(b), 'fr');
 
   const grille = (l) => h('ul', { class: 'cases' }, l.map(caseObjet));
@@ -177,6 +177,8 @@
   });
   $('i-genres').append(...GENRES.map(([g, n]) => h('button', { type: 'button', 'data-g': g, onclick: () => { genre = g; emplacement.remettre(); sessionStorage.setItem('moka-genre', g); dessiner(); } }, n)));
   $('i-q').oninput = dessiner;
+  // Lien partagé : equipe.html?q=mobilite#trouver ouvre la page sur cette recherche.
+  { const q = new URLSearchParams(location.search).get('q'); if (q) { $('i-q').value = q.slice(0, 60); genre = 'tous'; } }
   $('i-actualiser').onclick = () => { demander(true); annoncer(inv && Date.now() - inv.le < MIN ? 'Déjà à jour. L’inventaire est relu au plus une fois par minute.' : 'Lecture demandée au jeu, quelques secondes.'); };
   addEventListener('opti-maj', maj);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && choisi && visibleI() && !$('i-volet').matches(':modal')) fermer(); });

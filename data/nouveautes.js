@@ -5,7 +5,7 @@ window.NOUVEAUTES = [
     'Cinq runes à découvrir sur les monstres : Élan de schiste, Crochet d’épine, Croc plongeant, Pas d’éclipse et Talonnade. Leur effet et leur biome sont dans « À trouver » et dans le Bestiaire.',
     'La Chance augmente maintenant le butin. Le simulateur de builds affiche ton bonus.',
     'On ne sait pas encore quel monstre lâche quelle rune : si tu en trouves une, dis-le-nous !',
-  ] },
+  ], lien: ['Voir les cinq runes', 'equipe.html?q=mobilite#trouver'] },
   { id: 11, date: '2026-12-28', titre: 'Casques, anneaux, bottes : trie ton équipement', points: [
     'Dans « Recettes » et « À trouver », choisis « Équipement » : une rangée de boutons garde seulement les casques, les anneaux, les bottes…',
     'Odette, Archibald et le Berger ont leur portrait dans les quêtes.',

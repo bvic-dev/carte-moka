@@ -15,7 +15,7 @@
     const jour = (d) => new Date(`${d}T12:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
     page.replaceChildren(...liste.map((n) => e('section', { className: 'feuille' }, e('h2', {}, n.titre), e('p', { className: 'sous-texte' }, jour(n.date), vu && n.id > vu ? e('b', { className: 'neuf-marque' }, 'Nouveau') : ''),
       e('ul', {}, ...n.points.map((x) => e('li', {}, x))),
-      n.extension ? e('p', {}, `Mets aussi l’extension à jour : version ${n.extension}. `, e('a', { href: 'installer.html' }, 'Voir comment')) : '')));
+      n.lien ? e('p', {}, e('a', { href: n.lien[1] }, n.lien[0])) : '', n.extension ? e('p', {}, `Mets aussi l’extension à jour : version ${n.extension}. `, e('a', { href: 'installer.html' }, 'Voir comment')) : '')));
     noter();
   }
 })();
