@@ -9,7 +9,7 @@ Site de fan non officiel. Moka Online appartient à ses créateurs.
 - **Le site** se lit sans rien installer : carte, zaaps, bestiaire, recettes, objets, quêtes et builds.
 - **L'extension Chrome** est un bonus : elle ajoute ta partie. Elle lit le jeu, relève les maps que tu visites et affiche un guidage. Elle ne clique jamais à ta place.
 
-Tout reste dans ton navigateur : aucun compte, aucun serveur, rien n'est envoyé ailleurs.
+Tes données de jeu restent dans ton navigateur : aucun compte, aucun serveur. Seule exception, si tu l'acceptes : Google Analytics compte ta visite et les écrans ouverts, jamais tes données de jeu.
 
 ## Installer l'extension
 
