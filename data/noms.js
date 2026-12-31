@@ -38,6 +38,12 @@ window.MONSTRES_DONJON = {
 // Variantes rares à chasser. Le jeu n'en prévoit qu'une ; une variante inconnue croisée en jeu s'ajoute toute seule.
 window.MONSTRES_RARES = {
   black_sheep: 'Mouton noir',
+  // Ravaudeurs de la Faille (mise à jour du 31/12/2026), noms lus dans le code du jeu. Rangés ici et pas dans MONSTRES : ils se déplacent, la carte doit donc les épingler (★) là où on les croise.
+  faufil: 'Compas',
+  cisaille: 'Sécateur',
+  porteur: 'Armillaire',
+  reprise: 'Éventail',
+  pointeveille: 'Fil à plomb',
 };
 // Monstres classiques : jamais signalés. À compléter si le jeu en ajoute (aussi dans MONSTRES_CONNUS, collecte.js).
 window.MONSTRES = {
@@ -62,12 +68,6 @@ window.MONSTRES = {
   machepomme: 'Mâchepomme',
   filogivre: 'Filogivre',
   avalombre: 'Avalombre',
-  // Ravaudeurs de la Faille (mise à jour du 31/12/2026), noms relevés dans le code du jeu. Pas de biome : ils suivent les fils dorés.
-  faufil: 'Compas',
-  cisaille: 'Sécateur',
-  porteur: 'Armillaire',
-  reprise: 'Éventail',
-  pointeveille: 'Fil à plomb',
 };
 
 // Un zaap par biome, au nom du biome sauf ceux-ci (vérifié en jeu, 31 zaaps sur 31).
