@@ -1,6 +1,12 @@
 // Nouveautés du site, la plus récente en premier. À compléter à chaque mise en ligne qui change quelque chose pour les joueurs.
 // id : augmente de 1 à chaque fois. extension : numéro de version, seulement si l'extension est à remettre à jour.
 window.NOUVEAUTES = [
+  { id: 16, date: '2026-12-31', titre: 'Mise à jour du jeu : la Faille des Ravaudeurs', points: [
+    'Sept runes de niveau 30 à tisser avec du Fil de faille : Double pointe, Coupe en biais, Mise en orbite, Points de suture, Contrepoids, Forage et Jet de vapeur. Leur coût en mana et en énergie et leurs conditions pour les porter sont dans « Recettes », parmi les recettes à apprendre.',
+    'Cinq Ravaudeurs à affronter, jusqu’à six joueurs : Compas, Sécateur, Armillaire, Éventail et Fil à plomb. Un Compas peut bloquer un gisement : il faut le battre pour reprendre la récolte.',
+    'On ne connaît pas encore les ingrédients de ces runes, ni le butin des Ravaudeurs. Si tu en apprends une ou que tu en bats un, envoie ton fichier !',
+    'Merci à Capsuline : les Bottes de fouisseur tombent sur Mottecorne.',
+  ], lien: ['Voir les recettes', 'equipe.html#ateliers'] },
   { id: 15, date: '2026-12-29', titre: 'Les derniers ajouts, bien visibles', points: [
     'L’Accueil et cette page montrent ce qui vient d’être découvert, par qui et quand.',
     'Dans le Bestiaire, le butin ajouté depuis moins d’une semaine est marqué « Nouveau », et un bouton « Récents » ne garde que lui.',

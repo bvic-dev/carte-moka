@@ -62,6 +62,12 @@ window.MONSTRES = {
   machepomme: 'Mâchepomme',
   filogivre: 'Filogivre',
   avalombre: 'Avalombre',
+  // Ravaudeurs de la Faille (mise à jour du 31/12/2026), noms relevés dans le code du jeu. Pas de biome : ils suivent les fils dorés.
+  faufil: 'Compas',
+  cisaille: 'Sécateur',
+  porteur: 'Armillaire',
+  reprise: 'Éventail',
+  pointeveille: 'Fil à plomb',
 };
 
 // Un zaap par biome, au nom du biome sauf ceux-ci (vérifié en jeu, 31 zaaps sur 31).
@@ -116,6 +122,14 @@ window.OBJETS = {
   eclipse_step: "Pas d’éclipse",
   hare_kick: "Talonnade",
   echo_step: "Pas de l’Écho",
+  double_pointe: "Double pointe",
+  coupe_en_biais: "Coupe en biais",
+  mise_en_orbite: "Mise en orbite",
+  points_de_suture: "Points de suture",
+  contrepoids: "Contrepoids",
+  forage: "Forage",
+  jet_de_vapeur: "Jet de vapeur",
+  rift_thread: "Fil de faille",
   acacia_log: "Bûche d’acacia",
   agave_fiber: "Fibre d’agave",
   apprentice_shepherd_amulet: "Médaillon de l'apprenti berger",
@@ -402,6 +416,7 @@ window.PORTRAITS = {
   machepomme: 'monsters/snowy_pine_forest/machepomme.png', filogivre: 'monsters/snowy_pine_forest/filogivre.png', avalombre: 'monsters/snowy_pine_forest/avalombre.png',
   cursed_sheep: 'donjon_asset/silent_pastures/sheep.png', pasture_warden: 'donjon_asset/silent_pastures/wolf.png',
   pasture_shepherd: 'donjon_asset/silent_pastures/berger.png', black_sheep: 'donjon_asset/silent_pastures/black_sheep.png',
+  faufil: 'monsters/ravaudeurs/faufil.png', cisaille: 'monsters/ravaudeurs/cisaille.png', porteur: 'monsters/ravaudeurs/porteur.png', reprise: 'monsters/ravaudeurs/reprise.png', pointeveille: 'monsters/ravaudeurs/pointeveille.png',
 };
 
 // Ressources habituelles par biome et leur fréquence (données du jeu, 23/12/2026). Les biomes absents n'en ont aucune.

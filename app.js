@@ -1152,6 +1152,8 @@ function etatCarte() {
     portails: portails(), berger: local.berger, rares: rares(), monstres: local.monstres, battus: local.battus, faune: local.faune,
   };
 }
+// La file de travail n'existe que dans la version perso de l'extension : ailleurs, le fichier n'en contient pas.
+const direFile = (etat, texte) => (etat?.file?.taches?.length ? `, ${texte} (${etat.file.taches.length} ligne${etat.file.taches.length > 1 ? 's' : ''})` : '');
 $('sauvegarder').onclick = async () => {
   const carte = etatCarte(), extension = await etatExtension(), date = maintenant(), perso = Sauvegarde.exporter(localStorage), nb = perso['carte-moka-builds']?.builds?.length || 0;
   const fichier = new Blob([JSON.stringify({ format: 'carte-moka', version: 2, date, carte, extension, perso }, null, 1)], { type: 'application/json' });
@@ -1160,7 +1162,7 @@ $('sauvegarder').onclick = async () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   try { localStorage.setItem(CLE_SAUVEGARDE, date); } catch { /* la date est un simple rappel */ }
   majSauvegarde();
-  toast(`Sauvegarde téléchargée : ${carte.gisements.length} gisements, ${carte.zaaps.length} zaaps${nb ? `, ${nb} build${nb > 1 ? 's' : ''}` : ''}${extension ? '' : ' (sans les scans : extension absente)'}`);
+  toast(`Sauvegarde téléchargée : ${carte.gisements.length} gisements, ${carte.zaaps.length} zaaps${nb ? `, ${nb} build${nb > 1 ? 's' : ''}` : ''}${extension ? '' : ' (sans les scans : extension absente)'}${direFile(extension, 'avec ta file de travail')}`);
 };
 function fusionner(c, ami) {
   const liste = (x) => (Array.isArray(x) ? x : []), objet = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
@@ -1219,9 +1221,10 @@ $('form-restaurer').onsubmit = async (e) => {
   // Builds, objets déjà eus, objectifs, réglages : à toi seulement, jamais depuis la sauvegarde d'un ami.
   let p = null, rate = '';
   if (!ami && d.perso) try { p = Sauvegarde.importer(localStorage, d.perso); } catch { rate = '. Tes builds et objectifs n’ont pas pu être ajoutés : stockage du navigateur plein'; }
-  const nb = p?.bilan.builds || 0;
+  if (!ami && d.extension && !gpsPret) rate += `. Extension absente : tes scans${d.extension.file ? ' et ta file de travail' : ''} n’ont pas pu revenir`;
+  const nb = p?.bilan.builds || 0, file = !ami && gpsPret ? direFile(d.extension, 'ta file de travail, en pause') : '';
   $('dlg-restaurer').close();
-  enregistrer(`Restauré : ${b.gisements} gisement${b.gisements > 1 ? 's' : ''}, ${b.zaaps} zaap${b.zaaps > 1 ? 's' : ''}${nb ? `, ${nb} build${nb > 1 ? 's' : ''}` : ''} ajoutés${rate}`, () => {
+  enregistrer(`Restauré : ${b.gisements} gisement${b.gisements > 1 ? 's' : ''}, ${b.zaaps} zaap${b.zaaps > 1 ? 's' : ''}${nb ? `, ${nb} build${nb > 1 ? 's' : ''}` : ''} ajoutés${file}${rate}`, () => {
     if (p) Sauvegarde.annuler(localStorage, p.avant);
     Object.assign(local, JSON.parse(avant));
     sauver(); toutMaj();

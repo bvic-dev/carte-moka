@@ -41,7 +41,8 @@
     if (e.data?.type === 'moka-sauver') {
       const { vues = {}, arrete = null, dest = null, bandeau = null, auto = true, sorties = {} } = await chrome.storage.local.get(['vues', 'arrete', 'dest', 'bandeau', 'auto', 'sorties']);
       const scan = dest?.mode === 'scan' ? { ...dest, faites: dest.cells.filter((id) => (vues[id] || 0) >= dest.le).length } : arrete;
-      window.postMessage({ type: 'moka-sauvegarde', etat: { vues, arrete: scan, bandeau, auto, sorties } }, location.origin);
+      const etat = { vues, arrete: scan, bandeau, auto, sorties };
+      window.postMessage({ type: 'moka-sauvegarde', etat }, location.origin);
     } else if (e.data?.type === 'moka-restaurer' && e.data.etat && typeof e.data.etat === 'object') {
       const { vues, arrete, bandeau, auto, sorties } = e.data.etat, actuel = await chrome.storage.local.get(['vues', 'sorties', 'arrete']), n = {};
       if (vues && typeof vues === 'object') { n.vues = { ...actuel.vues }; for (const [id, le] of Object.entries(vues)) if (Number.isFinite(le) && le > (n.vues[id] || 0)) n.vues[id] = le; }
