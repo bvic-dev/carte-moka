@@ -33,6 +33,8 @@
   // L'API ignore les PNJ, mais le jeu met un bouton « Parler à … » dans la page quand il y en a un sur la map.
   const lirePnj = () => [...new Set([...document.querySelectorAll('button')]
     .map((b) => b.textContent.trim().match(/^(?:Parler à|Talk to) (.+)$/)?.[1]).filter(Boolean))];
+  const ROLES_FAILLE = { source: 'source de la faille', miner: 'gisement bloqué', patrol: 'ronde', outpost: 'poste de garde', capture: 'prise en attente', convoy: 'convoi', withdrawal: 'retrait' };
+  const direFailles = (r) => (r.failles || []).map((f) => `${ROLES_FAILLE[f.role] || 'faille'}${f.rompu ? ', fil rompu' : f.vers ? ', fil doré' : ''}`);
   function resume({ coord, releve, manques }) {
     const parts = [pluriel(releve.sites.length, 'ressource')];
     if (releve.zaaps?.local) parts.push('1 zaap');
@@ -41,6 +43,7 @@
     if (releve.portails?.length) parts.push(pluriel(releve.portails.length, 'donjon'));
     if (releve.berger) parts.unshift('le Berger est ici !');
     for (const m of releve.monstres.filter((x) => x.rare)) parts.unshift(`${m.rare} ici !`);
+    parts.unshift(...direFailles(releve));
     return `${coord} : ${parts.join(', ')}${manques.length ? ` (non lus : ${manques.join(', ')})` : ''}`;
   }
   // La carte répond avec ce qui a changé ; sans réponse, c'est qu'elle est fermée.
@@ -53,7 +56,7 @@
     });
   }
   // Ce qui compte comme un changement : ni les quantités, ni l'heure du relevé.
-  const signature = (r) => JSON.stringify([r.sites.map((s) => s.siteId).sort(), r.zaaps, r.village, r.pnj, !!r.berger, r.monstres?.filter((m) => m.rare).map((m) => m.id), (r.portails || []).map((p) => p.id).sort()]);
+  const signature = (r) => JSON.stringify([r.sites.map((s) => s.siteId).sort(), r.zaaps, r.village, r.pnj, !!r.berger, r.monstres?.filter((m) => m.rare).map((m) => m.id), (r.failles || []).map((f) => [f.role, f.vers, f.rompu]), (r.portails || []).map((p) => p.id).sort()]);
 
   let occupe = false, sitesIci = null;
   async function charger(automatique) {
@@ -62,7 +65,7 @@
     releve.pnj = coordAffichee() === lu.coord ? lirePnj() : [];
     releve.auto = automatique;
     releve.coord = lu.coord;
-    const vus = [releve.berger && 'le Berger', ...releve.monstres.map((m) => m.rare), releve.portails?.length && 'donjon ouvert'].filter(Boolean);
+    const vus = [releve.berger && 'le Berger', ...releve.monstres.map((m) => m.rare), ...direFailles(releve), releve.portails?.length && 'donjon ouvert'].filter(Boolean);
     guide.signaler(vus.join(', '), lu.coord);
     const cle = `releve:${releve.cellId}`;
     const enAttente = (await chrome.storage.local.get(cle))[cle];

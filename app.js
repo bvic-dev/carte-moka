@@ -17,10 +17,10 @@ function lireLocal() {
       const epuises = v.epuises || Object.fromEntries((v.retraits || []).map((id) => [id, maintenant()]));
       const liste = (x) => (Array.isArray(x) ? x : []);
       return { ajouts: v.ajouts, epuises, zaaps: liste(v.zaaps), villages: liste(v.villages), portails: liste(v.portails), pnj: liste(v.pnj), berger: cellById.has(v.berger?.cell) ? v.berger : null,
-        monstres: v.monstres || {}, battus: v.battus || {}, rares: liste(v.rares), faune: v.faune || {} };
+        monstres: v.monstres || {}, battus: v.battus || {}, rares: liste(v.rares), faune: v.faune || {}, failles: liste(v.failles).filter(estFaille) };
     }
   } catch { /* stockage absent ou illisible : on repart de zéro */ }
-  return { ajouts: [], epuises: {}, zaaps: [], villages: [], portails: [], pnj: [], berger: null, monstres: {}, battus: {}, rares: [], faune: {} };
+  return { ajouts: [], epuises: {}, zaaps: [], villages: [], portails: [], pnj: [], berger: null, monstres: {}, battus: {}, rares: [], faune: {}, failles: [] };
 }
 const local = lireLocal();
 const publies = new Map(window.GISEMENTS.map((s) => [s.id, s]));
@@ -72,6 +72,23 @@ function nomMonstre(id) {
 const rares = () => local.rares.filter((r) => cellById.has(r.cell));
 const niveaux = (m) => (m.min == null ? '' : m.min === m.max ? `niv. ${m.min}` : `niv. ${m.min} à ${m.max}`);
 const vuIci = (iso) => (ilYA(iso) === 'Vu aujourd’hui' ? `Vu ici à ${heure(iso)}` : ilYA(iso).replace('Vu', 'Vu ici'));
+// Failles des Ravaudeurs : où elles ont été croisées, leur rôle, et la map où mène le fil doré (« vers »).
+const ROLES_FAILLE = { source: 'Source de la faille', miner: 'Gisement bloqué', patrol: 'Ronde de Sécateur', outpost: 'Poste de garde', capture: 'Prise en attente', convoy: 'Convoi chargé', withdrawal: 'Retrait en cours' };
+const failles = () => local.failles.filter((f) => cellById.has(f.cell));
+const nomFaille = (f) => ROLES_FAILLE[f.role] || 'Fil doré';
+const recente = (x) => Date.now() - Date.parse(x.vu) < 36e5;
+function detailFaille(f) {
+  const but = cellById.get(f.vers), fin = f.fin * 1000;
+  return [f.rompu ? 'fil rompu' : but ? `le fil mène à ${coord(but)}` : '', f.captif ? 'groupe captif' : '', f.minerai ? `${f.minerai} minerais volés` : '', f.etat === 'respawning' ? 'groupe battu' : '',
+    fin > Date.now() ? `prochaine étape à ${heure(fin)}` : '', vuIci(f.vu)].filter(Boolean).join(' · ');
+}
+// Le jeu met un « rift » vide sur les groupes ordinaires : sans rôle, ni fil, ni rien d'autre, ce n'est pas une faille.
+function estFaille(f) { return !!(f && (f.role || f.vers || f.rompu || f.captif || f.minerai || f.fin)); }
+// Une faille n'est gardée que sous une forme connue : le relevé et les sauvegardes viennent d'ailleurs.
+function nettoyerFaille(f, cell, vu) {
+  const mot = (x) => (typeof x === 'string' && /^[\w-]{1,80}$/.test(x) ? x : null), nb = (x) => (Number.isFinite(x) && x > 0 ? x : null);
+  return { cell, vu, role: mot(f?.role), vers: cellById.has(f?.vers) ? f.vers : null, rompu: f?.rompu === true, captif: f?.captif === true, minerai: nb(f?.minerai), fin: nb(f?.fin), etat: mot(f?.etat) };
+}
 const ouvert = (p) => Date.parse(p.expire) > Date.now();
 const portails = () => local.portails.filter((p) => cellById.has(p.cell) && ouvert(p));
 
@@ -123,6 +140,7 @@ const FORMES = {
   donjon: ['M12 1c6 0 9 5 9 11s-3 11-9 11-9-5-9-11 3-11 9-11z', 'M12 6a6 6 0 1 1-5 6M12 10a2 2 0 1 0 2 2'],
   pnj: ['M12 1.5a5 5 0 1 1-.01 0zM3 22c0-6 4-9 9-9s9 3 9 9z', ''],
   rare: ['M12 1l3.2 7.3 7.8.7-5.9 5.3L18.8 22 12 18l-6.800 4 1.700-7.700L1 9l7.800-.7z', ''],
+  faille: ['M4 1.5h16v5l-3 1.500v8l3 1.500v5H4v-5l3-1.500V8L4 6.500z', 'M7 9.500l10 2M7 12.500l10 2'],
   berger: ['M8 22V8.5a5.5 5.5 0 0 1 11 0V12h-4V8.5a1.5 1.5 0 0 0-3 0V22z', ''],
   village: ['M12 2l10 9h-3v11H5V11H2z', 'M10 22v-7h4v7'],
 };
@@ -138,6 +156,8 @@ const LIEUX = [
   { code: '#rare', nom: 'Monstre rare', pluriel: 'Monstres rares', metier: 'rare', couleur: '#ff5252', liste: rares,
     pale: (r) => Date.now() - Date.parse(r.vu) > 36e5, nomDe: (r) => nomMonstre(r.id),
     titre: (r) => ` · ${nomMonstre(r.id)}, ${vuIci(r.vu).toLowerCase()}`, detail: (r) => [vuIci(r.vu), niveaux(r)].filter(Boolean).join(', ') },
+  { code: '#faille', nom: 'Faille', pluriel: 'Failles et fils dorés', metier: 'faille', couleur: '#ffdd66', liste: failles,
+    pale: (f) => !recente(f), nomDe: nomFaille, titre: (f) => ` · ${nomFaille(f)}, ${detailFaille(f)}`, detail: detailFaille },
   { code: '#pnj', nom: 'PNJ', pluriel: 'PNJ', metier: 'pnj', couleur: '#ffd23f', liste: pnj,
     titre: (p) => ` · ${p.nom}`, detail: (p) => (p.quete ? `Quête : ${p.quete}` : '') },
   { code: '#berger', nom: 'Berger', pluriel: 'Berger (cases possibles)', metier: 'berger', couleur: '#f06fa8', pale: (b) => !bergerPresume(b),
@@ -298,6 +318,17 @@ function dessiner() {
     ctx.beginPath();
     avancee.parcours.forEach((c, i) => (i ? ctx.lineTo(...c.c) : ctx.moveTo(...c.c)));
     ctx.strokeStyle = '#14303a'; ctx.lineWidth = 2 * px; ctx.setLineDash([6 * px, 5 * px]); ctx.stroke(); ctx.setLineDash([]);
+  }
+  // Fils dorés : d'une faille vers la map où mène son fil. Rouge si le fil est rompu, plus pâle après une heure.
+  if (!masquees.has('#faille')) for (const f of failles()) {
+    const de = cellById.get(f.cell).c, but = cellById.get(f.vers)?.c;
+    if (!but) continue;
+    ctx.globalAlpha = recente(f) ? 1 : 0.45;
+    for (const [c, l, tirets] of [['#14303a', 6, []], [f.rompu ? '#e0705a' : '#ffdd66', 3, [6 * px, 6 * px]]]) {
+      ctx.beginPath(); ctx.moveTo(...de); ctx.lineTo(...but);
+      ctx.strokeStyle = c; ctx.lineWidth = l * px; ctx.setLineDash(tirets); ctx.stroke();
+    }
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
   }
   if (trajet) {
     const pts = trajet.etapes.map((e) => cellById.get(e.id)).filter(Boolean);
@@ -1078,6 +1109,14 @@ function appliquerReleve(d) {
       presents.push(`${nomMonstre(m.id)} ici ! (${niveaux(m) || 'niveau inconnu'})`);
     }
   }
+  // Une ancienne extension n'envoie pas « failles » : on garde alors ce qu'on savait.
+  if (Array.isArray(d.failles)) {
+    const cle = (f) => `${f.role}|${f.vers}|${f.rompu}`, avant = new Set(local.failles.filter((f) => f.cell === cell).map(cle));
+    const ici = d.failles.map((f) => nettoyerFaille(f, cell, d.serverTime)).filter(estFaille).slice(0, 10);
+    local.failles = [...local.failles.filter((f) => f.cell !== cell), ...ici];
+    for (const f of ici) if (!avant.has(cle(f))) presents.push(`${nomFaille(f)} ici !${f.rompu ? ' (fil rompu)' : f.vers ? ` (fil vers ${coord(cellById.get(f.vers))})` : ''}`);
+    if (avant.size && !ici.length) retires.push('Faille');
+  }
   let berger = '';
   if (d.berger) {
     if (!(Date.parse(local.berger?.vu) > Date.parse(d.serverTime))) local.berger = { cell, vu: d.serverTime, etat: String(d.berger.etat) };
@@ -1149,7 +1188,7 @@ function etatExtension() {
 function etatCarte() {
   return {
     gisements: gisements(), epuises: { ...EPUISES, ...local.epuises }, zaaps: zaaps(), villages: villages(), pnj: pnj(),
-    portails: portails(), berger: local.berger, rares: rares(), monstres: local.monstres, battus: local.battus, faune: local.faune,
+    portails: portails(), berger: local.berger, rares: rares(), monstres: local.monstres, battus: local.battus, faune: local.faune, failles: failles(),
   };
 }
 // La file de travail n'existe que dans la version perso de l'extension : ailleurs, le fichier n'en contient pas.
@@ -1199,6 +1238,12 @@ function fusionner(c, ami) {
   const nombre = (n) => (Number.isFinite(n) ? n : null);
   for (const [id, m] of Object.entries(objet(c.monstres))) {
     if (texte(id) && surCarte(m) && date(m.vu) > date(local.monstres[id]?.vu)) local.monstres[id] = { cell: m.cell, vu: m.vu, min: nombre(m.min), max: nombre(m.max) };
+  }
+  for (const f of liste(c.failles)) {
+    if (!surCarte(f) || !date(f.vu) || !estFaille(f)) continue;
+    if (local.failles.some((x) => x.cell === f.cell && date(x.vu) > date(f.vu))) continue; // plus frais ici
+    const n = nettoyerFaille(f, f.cell, f.vu);
+    local.failles = [...local.failles.filter((x) => x.cell !== f.cell || (date(x.vu) === date(f.vu) && (x.role !== n.role || x.vers !== n.vers))), n];
   }
   for (const r of liste(c.rares)) {
     if (surCarte(r) && texte(r.id) && date(r.vu) && !local.rares.some((x) => x.cell === r.cell && x.id === r.id)) local.rares.push({ cell: r.cell, id: r.id, vu: r.vu, min: nombre(r.min), max: nombre(r.max) });

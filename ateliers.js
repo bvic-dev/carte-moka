@@ -26,6 +26,7 @@
     if (fait) { const { nb } = AteliersCalcul.evaluer(fait, donnees.stocks); l.push(`Fonderie${nb ? `, ${nb} possible${nb > 1 ? 's' : ''}` : ''}`); }
     if (POUSSE.has(res)) l.push('à la base');
     if (biomes.length) l.push(biomes.length > 2 ? `récolte dans ${biomes.length} biomes` : `récolte : ${enumerer(biomes)}`);
+    if (res === 'rift_thread') l.push('failles des Ravaudeurs'); // absents du livre du jeu, donc de `lanceurs`
     if (m.length) l.push(m.length > 3 ? `${m.slice(0, 2).join(', ')} et ${m.length - 2} autres monstres` : enumerer(m));
     return l.length ? maj1(l.join(' ; ')) : 'Origine pas encore connue';
   }

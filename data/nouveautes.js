@@ -1,6 +1,13 @@
 // Nouveautés du site, la plus récente en premier. À compléter à chaque mise en ligne qui change quelque chose pour les joueurs.
 // id : augmente de 1 à chaque fois. extension : numéro de version, seulement si l'extension est à remettre à jour.
 window.NOUVEAUTES = [
+  { id: 17, date: '2026-12-31', titre: 'Les recettes des Ravaudeurs, et les failles sur la carte', extension: '1.32.1', points: [
+    'Première faille battue ! On connaît les ingrédients des sept runes : de 6 à 9 Fils de faille, et 3 d’une ressource qui se récolte. Forage est la moins chère.',
+    'Cette faille a donné 5 Fils de faille.',
+    'Avec la nouvelle extension, chaque faille que tu croises se note sur ta carte : source, gisement bloqué, ronde, convoi… même sans Ravaudeur dessus.',
+    'Le fil doré est dessiné jusqu’à la map où il mène. Il est rouge s’il est rompu, et plus pâle après une heure.',
+    'C’est tout neuf, et lu dans le code du jeu : si quelque chose te paraît faux, dis-le-nous !',
+  ], lien: ['Voir les recettes', 'equipe.html#ateliers'] },
   { id: 16, date: '2026-12-31', titre: 'Mise à jour du jeu : la Faille des Ravaudeurs', points: [
     'Sept runes de niveau 30 à tisser avec du Fil de faille : Double pointe, Coupe en biais, Mise en orbite, Points de suture, Contrepoids, Forage et Jet de vapeur. Leur coût en mana et en énergie et leurs conditions pour les porter sont dans « Recettes », parmi les recettes à apprendre.',
     'Cinq Ravaudeurs à affronter, jusqu’à six joueurs : Compas, Sécateur, Armillaire, Éventail et Fil à plomb. Un Compas peut bloquer un gisement : il faut le battre pour reprendre la récolte.',

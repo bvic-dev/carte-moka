@@ -54,6 +54,16 @@ const MONSTRES_CONNUS = new Set([
   'gobe_rosee', 'dallemache', 'rafalbec', 'pendemousse', 'hulocreux', 'cernuit',
   'machepomme', 'filogivre', 'avalombre',
 ]);
+// Ravaudeurs de la Faille : signalés aussi, sous leur nom français.
+const RAVAUDEURS = { faufil: 'Compas', cisaille: 'Sécateur', porteur: 'Armillaire', reprise: 'Éventail', pointeveille: 'Fil à plomb' };
+// Failles d'une map : une rencontre qui en fait partie porte un champ « rift ». Lues à part des monstres, car la porte peut être vide,
+// le groupe déjà battu, ou les captifs des monstres ordinaires. « vers » : la map où mène le fil doré.
+function lireFailles(groupes) {
+  const nombre = (n) => (Number.isFinite(n) && n > 0 ? n : null), texte = (s) => (typeof s === 'string' && s ? s : null);
+  return (groupes || []).filter((g) => g?.rift && typeof g.rift === 'object').map(({ rift: r, state }) => ({
+    role: texte(r.kind), vers: texte(r.next), rompu: r.broken === true, captif: r.captive === true, minerai: nombre(r.ore), fin: nombre(r.deadline), etat: texte(state),
+  })).filter((f) => f.role || f.vers || f.rompu || f.captif || f.minerai || f.fin).slice(0, 10); // les groupes ordinaires portent un « rift » vide
+}
 function lireMonstres(groupes) {
   const especes = new Map();
   const noter = (id, niveaux, rare) => {
@@ -74,7 +84,7 @@ function lireMonstres(groupes) {
       if (noir >= 0) noter('black_sheep', niveaux.splice(noir, 1), 'Mouton noir');
       const variante = Object.keys(m).find((k) => !CHAMPS_CONNUS.has(k) && m[k]);
       if (niveaux.length) noter(variante ? `${m.monsterId}:${variante}` : m.monsterId, niveaux, 
-        variante ? `Variante inconnue (${variante})` : !MONSTRES_CONNUS.has(m.monsterId) && `Monstre inconnu (${m.monsterId})`);
+        variante ? `Variante inconnue (${variante})` : RAVAUDEURS[m.monsterId] || !MONSTRES_CONNUS.has(m.monsterId) && `Monstre inconnu (${m.monsterId})`);
     }
   }
   return [...especes.values()];
@@ -137,6 +147,7 @@ globalThis.collecterMap = async function collecterMap() {
       village: cell.hasSettlement === true,
       berger: berger ? { etat: berger.state } : null,
       monstres: lireMonstres(monde.corps.encounters),
+      failles: lireFailles(monde.corps.encounters),
     },
   };
 };
