@@ -62,7 +62,7 @@ function lireFailles(groupes) {
   const nombre = (n) => (Number.isFinite(n) && n > 0 ? n : null), texte = (s) => (typeof s === 'string' && s ? s : null);
   return (groupes || []).filter((g) => g?.rift && typeof g.rift === 'object').map(({ rift: r, state }) => ({
     role: texte(r.kind), vers: texte(r.next), rompu: r.broken === true, captif: r.captive === true, minerai: nombre(r.ore), fin: nombre(r.deadline), etat: texte(state),
-  })).filter((f) => f.role || f.vers || f.rompu || f.captif || f.minerai || f.fin).slice(0, 10); // les groupes ordinaires portent un « rift » vide
+  })).filter((f) => f.role || f.vers || f.captif || f.minerai || f.fin).slice(0, 10); // les groupes ordinaires portent un « rift » vide, ou « broken » seul quand la faille est finie
 }
 function lireMonstres(groupes) {
   const especes = new Map();

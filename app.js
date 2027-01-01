@@ -82,8 +82,8 @@ function detailFaille(f) {
   return [f.rompu ? 'fil rompu' : but ? `le fil mène à ${coord(but)}` : '', f.captif ? 'groupe captif' : '', f.minerai ? `${f.minerai} minerais volés` : '', f.etat === 'respawning' ? 'groupe battu' : '',
     fin > Date.now() ? `prochaine étape à ${heure(fin)}` : '', vuIci(f.vu)].filter(Boolean).join(' · ');
 }
-// Le jeu met un « rift » vide sur les groupes ordinaires : sans rôle, ni fil, ni rien d'autre, ce n'est pas une faille.
-function estFaille(f) { return !!(f && (f.role || f.vers || f.rompu || f.captif || f.minerai || f.fin)); }
+// Le jeu met un « rift » vide sur les groupes ordinaires, et « rompu » seul une fois la faille finie : sans rôle, ni fil, ni rien d'autre, ce n'est pas une faille.
+function estFaille(f) { return !!(f && (f.role || f.vers || f.captif || f.minerai || f.fin)); }
 // Une faille n'est gardée que sous une forme connue : le relevé et les sauvegardes viennent d'ailleurs.
 function nettoyerFaille(f, cell, vu) {
   const mot = (x) => (typeof x === 'string' && /^[\w-]{1,80}$/.test(x) ? x : null), nb = (x) => (Number.isFinite(x) && x > 0 ? x : null);
