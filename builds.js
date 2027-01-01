@@ -36,6 +36,13 @@
   const texteStats = (s) => O.STATS.filter((k) => s[k]).map((k) => `${stat(k)} ${s[k]}`).join(', ');
   const signe = (n) => (n > 0 ? `+${n}` : S(n));
 
+  function tableauPrix() {
+    const { groupes, lignes } = O.tableauPrix();
+    return [h('h2', {}, 'Prix des points'), h('table', { class: 'u-prix' }, h('thead', {}, h('tr', {}, h('th', {}, 'Pour atteindre'), groupes.map((g) => h('th', { class: 'n' }, g.map(stat).join(', ').replace('Déf. physique, Déf. magique', 'défenses'))))),
+      h('tbody', {}, lignes.map(([de, a, prix]) => h('tr', {}, h('th', { scope: 'row' }, de ? `${de} à ${a}` : `jusqu’à ${a}`), prix.map((p) => h('td', { class: `n ${p > 1 ? 'cher' : ''}` }, `${p} pt${p > 1 ? 's' : ''}`)))))),
+    h('p', { class: 'note' }, 'Prix de chaque +1. Seule la stat de base compte, sans l’équipement. Relevé le 24/12/2026 ; au-delà de 500, on ne sait pas.')];
+  }
+
   /* ---------- Simulateur ---------- */
   function simulateur() {
     const b = courant(), m = mokaDe(b), pieces = piecesDe(b), t = B.total(m, { ...b, pieces }), reel = B.total(m, { niveau: m.niv, points: {}, pieces: porte(m).map(trouver) });
@@ -71,7 +78,7 @@
       h('div', {}, h('h2', {}, 'Stats'), h('div', { id: 'u-budget', class: t.reste < 0 ? 'trop' : '', style: { background: t.reste < 0 ? 'var(--alerte-fond)' : '#e6eff1', 'border-radius': '10px', padding: '10px 12px', margin: '8px 0' } }, h('b', {}, `${t.cout} points utilisés sur ${t.dispo}`), t.reste < 0 ? ` : il faut le niveau ${B.niveauPour(m, t.cout)}` : t.reste ? `, reste ${t.reste}` : ''),
         h('table', { class: 'o-stats' }, h('thead', {}, h('tr', {}, h('th', {}, 'Stat'), h('th', { class: 'n' }, 'Base'), h('th', { class: 'n' }, 'Objets'), h('th', { class: 'n' }, 'Total'), h('th', {}, '+1'), h('th', {}, h('span', { class: 'vh' }, 'Modifier')))), h('tbody', {}, stats)),
         h('ul', { class: 'o-derivees' }, Object.entries(NOMS_D).map(([k, n]) => { const x = m.perso ? 0 : t.derivees[k] - reel.derivees[k]; return h('li', {}, n, h('b', {}, `${S(t.derivees[k]).replace('.', ',')}${UNITE_D[k] || ''}`, x ? h('i', { style: x < 0 ? { color: 'var(--alerte)' } : {} }, ` ${S(signe(x)).replace('.', ',')}`) : '')); })),
-        m.perso ? '' : h('p', { class: 'note', style: { 'margin-top': '8px' } }, `En couleur : la différence avec ${m.nom} tel qu’il est aujourd’hui.`)))];
+        m.perso ? '' : h('p', { class: 'note', style: { 'margin-top': '8px' } }, `En couleur : la différence avec ${m.nom} tel qu’il est aujourd’hui.`), tableauPrix()))];
   }
 
   /* ---------- Partage ---------- */

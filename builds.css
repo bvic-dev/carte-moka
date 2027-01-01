@@ -45,9 +45,16 @@
 #u-table .objet .sans{display:grid;place-items:center;border-radius:6px;background:#d3e0e3}
 #u-table tr.pris{background:var(--carte)}
 #u-table tr.trop :is(td,th){color:var(--doux);font-weight:400}
+h2:has(+ .u-prix){margin-top:22px}
+.u-prix{width:100%;margin-top:8px}
+.u-prix :is(td,th){padding:6px}
+.u-prix tbody th{white-space:nowrap}
+.u-prix .n{text-align:right;font-variant-numeric:tabular-nums}
+.u-prix .cher{color:var(--alerte);font-weight:600}
+.u-prix + .note{margin-top:8px}
 .u-etat{font-size:13px;white-space:nowrap;color:var(--doux)}
 .u-etat.oui{color:var(--reussi);font-weight:700}
 @media(max-width:1000px){.u-grille{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:480px){#u-atelier .o-stats :is(td,th){padding:6px 3px}#u-atelier .o-stats .pas button{min-width:30px;padding:0 4px}#u-atelier .o-stats :is(td,th):nth-child(5){display:none}.u-places{grid-template-columns:1fr}}
+@media(max-width:480px){.u-prix :is(td,th){padding:6px 3px}#u-atelier .o-stats :is(td,th){padding:6px 3px}#u-atelier .o-stats .pas button{min-width:30px;padding:0 4px}#u-atelier .o-stats :is(td,th):nth-child(5){display:none}.u-places{grid-template-columns:1fr}}
 
 @media(max-width:1000px){#u-table :is(td,th):last-child{position:sticky;right:0;background:var(--papier)}#u-table tr.pris td:last-child{background:var(--carte)}}

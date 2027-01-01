@@ -1,6 +1,10 @@
 // Nouveautés du site, la plus récente en premier. À compléter à chaque mise en ligne qui change quelque chose pour les joueurs.
 // id : augmente de 1 à chaque fois. extension : numéro de version, seulement si l'extension est à remettre à jour.
 window.NOUVEAUTES = [
+  { id: 18, date: '2027-01-01', titre: 'Le prix des points de stats, dans Builds', points: [
+    'Un tableau montre combien coûte chaque +1. Force, Intelligence et Agilité passent à 2 points à partir de 151, Chance et Sagesse à partir de 201.',
+    'La Vitalité et les défenses restent à 1 point, au moins jusqu’à 500.',
+  ], lien: ['Ouvrir Builds', 'equipe.html#builds'] },
   { id: 17, date: '2026-12-31', titre: 'Les recettes des Ravaudeurs, et les failles sur la carte', extension: '1.32.1', points: [
     'Première faille battue ! On connaît les ingrédients des sept runes : de 6 à 9 Fils de faille, et 3 d’une ressource qui se récolte. Forage est la moins chère.',
     'Cette faille a donné 5 Fils de faille.',

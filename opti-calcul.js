@@ -8,6 +8,11 @@
   const PALIERS = { strength: CHER, intelligence: CHER, agility: CHER, luck: MOYEN, wisdom: MOYEN, health_point: PLAT, physical_defense: PLAT, magic_defense: PLAT };
   const prix = (stat, valeur) => (PALIERS[stat].find(([max]) => valeur < max) || PALIERS[stat].at(-1))[1]; // pour passer de valeur à valeur + 1
   function cout(stat, de, a) { let t = 0; for (let v = de; v < a; v++) t += prix(stat, v); return t; }
+  // Les mêmes prix en tableau, pour Builds : stats au même prix ensemble, puis [de, à, prix par groupe]. « à » est la valeur atteinte.
+  function tableauPrix() {
+    const groupes = [CHER, MOYEN, PLAT].map((p) => Object.keys(PALIERS).filter((s) => PALIERS[s] === p)), bornes = [...new Set([CHER, MOYEN, PLAT].flat().map(([max]) => max))].sort((a, b) => a - b);
+    return { groupes, lignes: bornes.map((max, i) => [i ? bornes[i - 1] + 1 : 0, max, groupes.map(([s]) => prix(s, max - 1))]) };
+  }
   function gain(stat, de, points) { let v = de, p = points; while (p >= prix(stat, v)) { p -= prix(stat, v); v++; } return { plus: v - de, reste: p }; }
 
   const somme = (a, b) => Object.fromEntries(STATS.map((s) => [s, (a[s] || 0) + (b?.[s] || 0)]));
@@ -122,6 +127,6 @@
     return l[0]?.g > 0.5 ? l[0] : null;
   }
 
-  const api = { STATS, PROFILS, PLACES, prix, cout, gain, somme, derivees, pourPrerequis, peutPorter, profilAuto, note, affinite, lancers, degats, repartirRunes, aDebloquer, repartirEquipement, aFabriquer, aViser, moyenne };
+  const api = { STATS, PROFILS, PLACES, prix, cout, tableauPrix, gain, somme, derivees, pourPrerequis, peutPorter, profilAuto, note, affinite, lancers, degats, repartirRunes, aDebloquer, repartirEquipement, aFabriquer, aViser, moyenne };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else globalThis.OptiCalcul = api;
 })();
