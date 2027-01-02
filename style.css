@@ -97,10 +97,10 @@ summary{cursor:pointer;font-weight:700;margin-top:14px}
 #moi::after{content:"";position:absolute;inset:-4px;border:4px solid #1f6fff;border-radius:50%;animation:onde 1.8s ease-out infinite}
 @keyframes onde{to{transform:scale(1.7);opacity:0}}
 #gps button{margin-left:auto;padding:4px 9px;font-size:13px}
-#chasse-n,#monstres-n,#convois-n,#recoltes-n{font-weight:400;color:var(--doux)}
-:is(#chasse,#monstres) ul{list-style:none;margin:8px 0 0;padding:0}
-:is(#chasse,#monstres) li button{border:0;width:100%;display:flex;gap:8px;text-align:left;background:none;padding:6px 8px;font-weight:400}
-:is(#chasse,#monstres) li button:hover{background:#dfeaec}
+#farm-n,#chasse-n,#monstres-n,#convois-n,#recoltes-n{font-weight:400;color:var(--doux)}
+:is(#farm,#chasse,#monstres) ul{list-style:none;margin:8px 0 0;padding:0}
+:is(#farm,#chasse,#monstres) li button{border:0;width:100%;display:flex;gap:8px;text-align:left;background:none;padding:6px 8px;font-weight:400}
+:is(#farm,#chasse,#monstres) li button:hover{background:#dfeaec}
 :is(#chasse,#monstres) li small{margin-left:auto;color:var(--doux);font-variant-numeric:tabular-nums}
 #chasse .trouve{font-weight:600}
 #monstres li{display:flex;align-items:center;gap:4px}
@@ -109,7 +109,13 @@ summary{cursor:pointer;font-weight:700;margin-top:14px}
 #monstres .battu{color:var(--doux);text-decoration:line-through}
 #monstres li button{font-weight:700}
 #monstres li button:disabled{color:var(--encre);cursor:default}
-#monstres .note{margin:8px 0 0}
+#monstres .note,#farm .note{margin:8px 0 0}
+#farm li button{align-items:center;font-weight:600}
+#farm li small{color:var(--doux);font-weight:400}
+#farm li span small{display:block}
+#farm li .n{margin-left:auto;font-variant-numeric:tabular-nums}
+#farm-legende{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 0;font-size:13px}
+#fiche .farm small{display:block;color:var(--doux)}
 fieldset{border:0;margin:12px 0 0;padding:0}
 legend{padding:0;color:var(--doux);font-size:14px}
 .ligne{display:flex;align-items:center;gap:9px;padding:5px 0;cursor:pointer}

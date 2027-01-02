@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carte des récoltes de Moka Online</title>
 <meta name="description" content="Carte interactive des gisements, arbres et plantes à récolter dans Moka Online. Site de fan non officiel.">
-<link rel="stylesheet" href="style.css?v=b7c551c9">
+<link rel="stylesheet" href="style.css?v=adf3e4b8">
 <link rel="stylesheet" href="menu.css?v=f25c2b10">
 </head>
 <body>
@@ -62,6 +62,17 @@
     <summary>Monstres rares <span id="monstres-n"></span></summary>
     <p class="note">Coche ceux que tu as battus. Clique sur un nom pour voir où tu l’as croisé.</p>
     <ul id="monstres-liste"></ul>
+  </details>
+  <details id="farm">
+    <summary>Maps les plus farmées <span id="farm-n"></span></summary>
+    <p class="note" id="farm-vide">Rien pour l’instant. Avec l’extension, passe sur des maps : la carte note combien de groupes de monstres y ont été battus.</p>
+    <div id="farm-plein" hidden>
+      <label class="ligne"><input type="checkbox" id="voir-farm"><span>Colorer la carte</span></label>
+      <p id="farm-legende"></p>
+      <ul id="farm-liste"></ul>
+      <p class="note" id="farm-vierges"></p>
+      <p class="note">Nombre de groupes battus, sans doute par tous les joueurs, au moment où tu es passé. Le jeu remet peut-être ce compteur à zéro de temps en temps.</p>
+    </div>
   </details>
   <section id="edition" hidden>
     <button type="button" id="ouvrir-ajout" class="principal">Ajouter un gisement</button>
@@ -147,7 +158,8 @@
 <script src="data/commun.js?v=15751385"></script>
 <script src="commun-calcul.js?v=95dde902"></script>
 <script src="commun.js?v=6a6ee7a9"></script>
-<script src="app.js?v=4a8ba849"></script>
+<script src="groupes-calcul.js?v=a8a6b6de"></script>
+<script src="app.js?v=dfddaaec"></script>
 <script src="carte-mokas.js?v=3b8d7e97"></script>
 <link rel="stylesheet" href="mesure.css?v=1e8d6f90">
 <script src="mesure.js?v=2419fb72"></script>

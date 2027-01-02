@@ -64,6 +64,13 @@ function lireFailles(groupes) {
     role: texte(r.kind), vers: texte(r.next), rompu: r.broken === true, captif: r.captive === true, minerai: nombre(r.ore), fin: nombre(r.deadline), etat: texte(state),
   })).filter((f) => f.role || f.vers || f.captif || f.minerai || f.fin).slice(0, 10); // les groupes ordinaires portent un « rift » vide, ou « broken » seul quand la faille est finie
 }
+// Groupes déjà battus à chaque emplacement de la map : [[emplacement, nombre]]. Le jeu numérote les groupes (« generation ») : le 3e en place veut dire deux battus.
+// Un groupe battu garde son numéro jusqu'au suivant : il compte déjà. Ni le Berger, qui se déplace, ni les groupes d'une faille. null : rien de lisible.
+function lireBattus(groupes) {
+  const l = (groupes || []).filter((g) => g && g.interaction !== 'shepherd' && !g.rift?.kind && Number.isSafeInteger(g.slotIndex) && Number.isSafeInteger(g.generation) && g.generation > 0)
+    .map((g) => [g.slotIndex, g.generation - 1 + (g.state === 'respawning' ? 1 : 0)]);
+  return l.length ? l : null;
+}
 function lireMonstres(groupes) {
   const especes = new Map();
   const noter = (id, niveaux, rare) => {
@@ -148,6 +155,7 @@ globalThis.collecterMap = async function collecterMap() {
       berger: berger ? { etat: berger.state } : null,
       monstres: lireMonstres(monde.corps.encounters),
       failles: lireFailles(monde.corps.encounters),
+      groupes: lireBattus(monde.corps.encounters),
     },
   };
 };

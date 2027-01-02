@@ -1,6 +1,11 @@
 // Nouveautés du site, la plus récente en premier. À compléter à chaque mise en ligne qui change quelque chose pour les joueurs.
 // id : augmente de 1 à chaque fois. extension : numéro de version, seulement si l'extension est à remettre à jour.
 window.NOUVEAUTES = [
+  { id: 20, date: '2027-01-02', titre: 'Les maps les plus farmées', extension: '1.33.0', points: [
+    'Sur la Carte, « Maps les plus farmées » montre combien de groupes de monstres ont été battus sur chaque map où tu es passé, et celles où personne n’en a encore battu.',
+    'Coche « Colorer la carte » pour les voir d’un coup d’œil.',
+    'C’est un minimum : le jeu remet peut-être ce compteur à zéro de temps en temps.',
+  ], lien: ['Ouvrir la Carte', 'index.html'] },
   { id: 19, date: '2027-01-01', titre: 'Une faille finie disparaît de la carte', extension: '1.32.2', points: [
     'Quand une faille est terminée, le jeu laisse une trace « fil rompu » sur la map. L’extension et la carte la prenaient pour une faille encore là.',
     'Recharge la carte : ces fausses failles s’effacent toutes seules.',

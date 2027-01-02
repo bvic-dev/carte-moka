@@ -17,10 +17,14 @@ function lireLocal() {
       const epuises = v.epuises || Object.fromEntries((v.retraits || []).map((id) => [id, maintenant()]));
       const liste = (x) => (Array.isArray(x) ? x : []);
       return { ajouts: v.ajouts, epuises, zaaps: liste(v.zaaps), villages: liste(v.villages), portails: liste(v.portails), pnj: liste(v.pnj), berger: cellById.has(v.berger?.cell) ? v.berger : null,
-        monstres: v.monstres || {}, battus: v.battus || {}, rares: liste(v.rares), faune: v.faune || {}, failles: liste(v.failles).filter(estFaille) };
+        monstres: v.monstres || {}, battus: v.battus || {}, rares: liste(v.rares), faune: v.faune || {}, failles: liste(v.failles).filter(estFaille), groupes: relireGroupes(v.groupes) };
     }
   } catch { /* stockage absent ou illisible : on repart de zéro */ }
-  return { ajouts: [], epuises: {}, zaaps: [], villages: [], portails: [], pnj: [], berger: null, monstres: {}, battus: {}, rares: [], faune: {}, failles: [] };
+  return { ajouts: [], epuises: {}, zaaps: [], villages: [], portails: [], pnj: [], berger: null, monstres: {}, battus: {}, rares: [], faune: {}, failles: [], groupes: {} };
+}
+// Groupes de monstres battus par map, d'après la numérotation du jeu (groupes-calcul.js).
+function relireGroupes(par) {
+  return Object.fromEntries(Object.entries(par && typeof par === 'object' ? par : {}).map(([cell, f]) => [cell, cellById.has(cell) ? GroupesCalcul.relire(f) : null]).filter(([, f]) => f));
 }
 const local = lireLocal();
 const publies = new Map(window.GISEMENTS.map((s) => [s.id, s]));
@@ -282,6 +286,10 @@ function dessiner() {
     else { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fill(zoneVisee); }
     ctx.strokeStyle = '#ffc53d'; ctx.lineWidth = 1.5 * px; ctx.stroke(zoneVisee);
   }
+  if (farmVisible) for (const [p, c] of couleursFarm) {
+    ctx.fillStyle = c; ctx.fill(p);
+    ctx.strokeStyle = 'rgba(20,48,58,.6)'; ctx.lineWidth = px; ctx.stroke(p);
+  }
   if (avancee) {
     ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fill(avancee.aFaire);
     ctx.fillStyle = 'rgba(47,158,91,.65)'; ctx.fill(avancee.vues);
@@ -411,6 +419,7 @@ function majListe() {
   $('sans-gisement').hidden = nbGis > 0;
   majChasse();
   majMonstres();
+  majFarm();
   const groupes = [['Lieux', LIEUX.map((l) => ({ ...l, nom: l.pluriel || `${l.nom}s`, n: l.liste().length }))],
     ...Object.entries(window.METIERS).map(([m, titre]) => [titre, cat.filter((r) => r.metier === m)])];
   // Les monstres se masquent au même endroit que le reste.
@@ -445,6 +454,31 @@ function majMonstres() {
     b.onclick = () => { if (mobile()) $('monstres').open = false; allerA(...cell.c); choisir(cell); };
     return el('li', {}, c, b);
   }));
+}
+// Maps les plus farmées : combien de groupes y ont été battus, sans doute par tous les joueurs, depuis que le jeu compte.
+const TEINTES_FARM = ['#ffffff', '#ffc53d', '#ef8a62', '#c62f2f'], NOMS_FARM = ['aucun', '1 à 5', '6 à 15', '16 et plus'];
+let farmVisible = false, couleursFarm = [];
+const direGroupes = (n) => `${n} groupe${n > 1 ? 's' : ''}`;
+function majFarm() {
+  const l = GroupesCalcul.classer(local.groupes), battues = l.filter((x) => x.n), vierges = l.length - battues.length;
+  couleursFarm = TEINTES_FARM.map((c) => [new Path2D(), `${c}d9`]);
+  for (const x of l) couleursFarm[GroupesCalcul.palier(x.n)][0].addPath(cellById.get(x.cell).path);
+  $('farm-n').textContent = l.length ? `(${l.length} map${l.length > 1 ? 's' : ''} lue${l.length > 1 ? 's' : ''})` : '';
+  $('farm-vide').hidden = l.length > 0; $('farm-plein').hidden = !l.length;
+  $('farm-vierges').textContent = vierges ? `${vierges} map${vierges > 1 ? 's' : ''} où aucun groupe n’a encore été battu, en blanc sur la carte.` : '';
+  $('farm-liste').replaceChildren(...battues.slice(0, 10).map((x) => {
+    const c = cellById.get(x.cell), b = el('button', { type: 'button' }, el('span', {}, coord(c), el('small', { textContent: biome(c) })), el('small', { className: 'n', textContent: direGroupes(x.n) }));
+    b.onclick = () => { if (mobile()) $('farm').open = false; allerA(...c.c); choisir(c); };
+    return el('li', {}, b);
+  }));
+}
+$('voir-farm').onchange = (e) => { farmVisible = e.target.checked; demander(); };
+$('farm-legende').replaceChildren(...TEINTES_FARM.map((c, i) => { const p = el('i', { className: 'pastille' }); p.style.background = c; return el('span', {}, p, NOMS_FARM[i]); }));
+function detailFarm(cell) {
+  const f = local.groupes[cell];
+  if (!f) return null;
+  const n = GroupesCalcul.total(f), quand = ilYA(f.vu).replace('Vu', 'lu');
+  return el('p', { className: 'farm' }, n ? `${direGroupes(n)} de monstres battu${n > 1 ? 's' : ''} ici` : 'Aucun groupe de monstres battu ici pour l’instant', el('small', { textContent: [quand, f.avant ? `compteur reparti de plus bas, il était à ${f.avant.n}` : ''].filter(Boolean).join(' · ') }));
 }
 function majChasse() {
   const trouves = new Map(zaaps().map((z) => [cellById.get(z.cell).b, z]));
@@ -864,6 +898,8 @@ function majFiche() {
     })));
   } else contenu.push(el('p', { textContent: 'Aucun gisement connu ici.' }));
   contenu.push(ressourcesDuBiome(choisie.b));
+  const battus = detailFarm(choisie.id);
+  if (battus) contenu.push(battus);
   contenu.push(el('div', { className: 'faune-ici' }, ...fauneDe(choisie.b).map((id) => el('span', {}, portrait(id), nomFaune(id)))));
   const bas = el('div', { className: 'bas' });
   if (gpsPret) bas.append(boutonGuider([choisie.id], coord(choisie)));
@@ -1117,6 +1153,9 @@ function appliquerReleve(d) {
     for (const f of ici) if (!avant.has(cle(f))) presents.push(`${nomFaille(f)} ici !${f.rompu ? ' (fil rompu)' : f.vers ? ` (fil vers ${coord(cellById.get(f.vers))})` : ''}`);
     if (avant.size && !ici.length) retires.push('Faille');
   }
+  // Sans message : le compteur monte à chaque combat, ce n'est pas une nouvelle. Une ancienne extension ne l'envoie pas.
+  const compte = GroupesCalcul.noter(local.groupes[cell], d.groupes, d.serverTime);
+  if (compte) local.groupes[cell] = compte;
   let berger = '';
   if (d.berger) {
     if (!(Date.parse(local.berger?.vu) > Date.parse(d.serverTime))) local.berger = { cell, vu: d.serverTime, etat: String(d.berger.etat) };
@@ -1188,7 +1227,7 @@ function etatExtension() {
 function etatCarte() {
   return {
     gisements: gisements(), epuises: { ...EPUISES, ...local.epuises }, zaaps: zaaps(), villages: villages(), pnj: pnj(),
-    portails: portails(), berger: local.berger, rares: rares(), monstres: local.monstres, battus: local.battus, faune: local.faune, failles: failles(),
+    portails: portails(), berger: local.berger, rares: rares(), monstres: local.monstres, battus: local.battus, faune: local.faune, failles: failles(), groupes: local.groupes,
   };
 }
 // La file de travail n'existe que dans la version perso de l'extension : ailleurs, le fichier n'en contient pas.
@@ -1245,6 +1284,8 @@ function fusionner(c, ami) {
     const n = nettoyerFaille(f, f.cell, f.vu);
     local.failles = [...local.failles.filter((x) => x.cell !== f.cell || (date(x.vu) === date(f.vu) && (x.role !== n.role || x.vers !== n.vers))), n];
   }
+  // Le compteur est celui de la map, pas du joueur : celui d'un ami vaut autant, le plus récent l'emporte.
+  for (const [cell, f] of Object.entries(relireGroupes(c.groupes))) if (date(f.vu) > date(local.groupes[cell]?.vu)) local.groupes[cell] = f;
   for (const r of liste(c.rares)) {
     if (surCarte(r) && texte(r.id) && date(r.vu) && !local.rares.some((x) => x.cell === r.cell && x.id === r.id)) local.rares.push({ cell: r.cell, id: r.id, vu: r.vu, min: nombre(r.min), max: nombre(r.max) });
   }
